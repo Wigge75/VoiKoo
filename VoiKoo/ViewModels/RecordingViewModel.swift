@@ -341,16 +341,21 @@ final class RecordingViewModel: ObservableObject {
             state = .transcribing
             panelController.resize(to: 160)
             let language = settings.language == "auto" ? nil : settings.language
-            let transcribed = try await whisperService.transcribe(
+            // Ein unlesbares Wörterbuch darf das Diktieren nicht blockieren.
+            let dictionary = (try? await WordLibraryService.shared.load()) ?? []
+            let heard = try await whisperService.transcribe(
                 audioPath: fileURL.path,
-                language:  language
+                language:  language,
+                terms:     dictionary.map(\.term)
             )
 
-            guard !transcribed.isEmpty else {
+            guard !heard.isEmpty else {
                 state = .idle
                 panelController.hide()
                 return
             }
+
+            let transcribed = WordLibrary.applyReplacements(to: heard, entries: dictionary)
 
             let capturedMode  = settings.mode
             let capturedStyle = settings.revisionStyle
@@ -362,7 +367,10 @@ final class RecordingViewModel: ObservableObject {
                 state = .revising
                 panelController.resize(to: 160)
                 if #available(macOS 26, *) {
-                    let result = await performRevision(of: transcribed)
+                    let result = await performRevision(
+                        of: transcribed,
+                        protectedTerms: WordLibrary.terms(occurringIn: transcribed, entries: dictionary)
+                    )
                     finalText = result.revised
                     didRevise = result.didRevise
                 }
@@ -379,7 +387,8 @@ final class RecordingViewModel: ObservableObject {
                 let entry = HistoryEntry(
                     mode:       capturedMode,
                     style:      capturedMode == .revision ? capturedStyle : nil,
-                    transcript: transcribed,
+                    // Rohe Whisper-Ausgabe: zeigt, welche Varianten ins Wörterbuch gehören.
+                    transcript: heard,
                     result:     finalText
                 )
                 await HistoryService.shared.append(entry)
@@ -397,6 +406,8 @@ final class RecordingViewModel: ObservableObject {
             panelController.hide()
             state = .idle
 
+        } catch is CancellationError {
+            // Vom Nutzer abgebrochen; forceAbort() hat bereits aufgeräumt.
         } catch {
             state = .error(error.localizedDescription)
             try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -408,14 +419,21 @@ final class RecordingViewModel: ObservableObject {
     // MARK: - Revision
 
     @available(macOS 26, *)
-    private func performRevision(of text: String) async -> (revised: String, didRevise: Bool) {
+    private func performRevision(
+        of text: String,
+        protectedTerms: [String]
+    ) async -> (revised: String, didRevise: Bool) {
         let service = FoundationModelService()
         guard service.isAvailable() else {
             print("[VoiKoo] Apple Intelligence nicht verfügbar: \(service.unavailabilityReason())")
             return (text, false)
         }
         do {
-            let result = try await service.revise(text: text, systemPrompt: settings.prompt(for: settings.revisionStyle))
+            let result = try await service.revise(
+                text: text,
+                systemPrompt: settings.prompt(for: settings.revisionStyle),
+                protectedTerms: protectedTerms
+            )
             return (result, true)
         } catch {
             print("[VoiKoo] Apple Intelligence Fehler: \(error)")

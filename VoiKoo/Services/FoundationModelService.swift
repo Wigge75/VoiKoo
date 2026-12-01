@@ -50,7 +50,9 @@ final class FoundationModelService {
 
     // MARK: - Revision
 
-    func revise(text: String, systemPrompt: String) async throws -> String {
+    /// - Parameter protectedTerms: Im Text vorkommende Wörterbuch-Begriffe, deren
+    ///   Schreibweise erhalten bleiben soll.
+    func revise(text: String, systemPrompt: String, protectedTerms: [String] = []) async throws -> String {
         guard isAvailable() else {
             throw FoundationModelRevisionError.notAvailable(reason: unavailabilityReason())
         }
@@ -60,7 +62,18 @@ final class FoundationModelService {
             "\"\"\"\n\(text)\n\"\"\""
         ]
 
-        let session = LanguageModelSession(instructions: systemPrompt)
+        // Nur zur Laufzeit ergänzt; die gespeicherten Prompts bleiben unverändert.
+        var instructions = systemPrompt
+        if !protectedTerms.isEmpty {
+            instructions += """
+
+
+                Eigennamen und Fachbegriffe: Übernimm die folgenden Schreibweisen exakt, soweit sie im Text vorkommen. Füge keinen davon neu hinzu.
+                \(protectedTerms.joined(separator: "\n"))
+                """
+        }
+
+        let session = LanguageModelSession(instructions: instructions)
         let prompt = promptParts.joined(separator: "\n\n")
         let options = GenerationOptions(temperature: 0.2)
         let response = try await session.respond(to: prompt, options: options)

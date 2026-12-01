@@ -152,6 +152,21 @@ Die Prompts werden dauerhaft gespeichert und beim nächsten Start wiederhergeste
 | Sprache | Allgemein | Deutsch / Englisch / Auto-Erkennung usw. |
 | Whisper-Modell | Allgemein | Schnell bis Beste Qualität |
 | System-Prompts | Prompts | KI-Anweisungen pro Überarbeitungs-Stil frei editierbar |
+| Wörterbuch | Wörterbuch | Eigennamen und Fachbegriffe samt Ersetzungsregeln |
+
+---
+
+## Wörterbuch
+
+Unter **Einstellungen → Wörterbuch** trägst du Namen und Fachbegriffe in der gewünschten Schreibweise ein.
+
+- **Hinweis an Whisper:** Die obersten Begriffe werden bei der Erkennung mitgegeben (begrenzter Platz, grob 15–25 Namen). Das erhöht die Trefferchance, ohne Garantie. Reihenfolge per Ziehen ändern.
+- **Oft gehört als:** Optionale Varianten, durch Komma getrennt. Sie werden nach der Erkennung immer durch die Schreibweise ersetzt (nur ganze Wörter, Groß-/Kleinschreibung egal). In Zusammensetzungen mit Bindestrich wird nicht ersetzt; trage z. B. „Voiko-App“ als eigene Variante ein. Keine Alltagswörter verwenden.
+- **Überarbeitungs-Modus:** Vorkommende Begriffe gehen mit der Bitte an Apple Intelligence, die Schreibweise beizubehalten.
+
+Tipp: Wie Whisper ein Wort gehört hat, steht im Verlauf (`history.json`, Feld `transcript`).
+
+Die Einträge bleiben lokal unter `Application Support/VoiKoo/dictionary.json`.
 
 ---
 

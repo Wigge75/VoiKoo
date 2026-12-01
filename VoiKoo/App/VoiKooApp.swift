@@ -24,7 +24,7 @@ struct VoiKooApp: App {
             SettingsView()
                 .environmentObject(viewModel)
                 .environmentObject(AppSettings.shared)
-                .frame(width: 480, height: 360)
+                .frame(width: 520, height: 460)
         }
     }
 }
