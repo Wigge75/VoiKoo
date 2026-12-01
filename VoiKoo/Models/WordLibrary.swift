@@ -52,6 +52,48 @@ enum WordLibrary {
         return entries.contains { $0.id != id && normalized($0.term).lowercased() == key }
     }
 
+    // MARK: - Bearbeiten
+
+    enum EditResult: Equatable {
+        /// Nichts zu speichern.
+        case unchanged
+        /// Die neue Liste mit der übernommenen Eingabe.
+        case changed([WordEntry])
+        case missingTerm
+        case duplicate
+    }
+
+    /// Übernimmt die Eingabefelder in die Liste.
+    /// - Parameter id: Der bearbeitete Eintrag, `nil` für einen neuen.
+    static func applyEdit(
+        term: String,
+        aliases: String,
+        to id: UUID?,
+        in entries: [WordEntry]
+    ) -> EditResult {
+        let term = normalized(term)
+        let aliases = parseAliases(aliases)
+        let index = entries.firstIndex { $0.id == id }
+
+        if let index {
+            guard entries[index].term != term || entries[index].aliases != aliases else { return .unchanged }
+        } else {
+            // Ein inzwischen gelöschter Eintrag oder leere Felder ergeben nichts Neues.
+            guard id == nil, !term.isEmpty || !aliases.isEmpty else { return .unchanged }
+        }
+        guard !term.isEmpty else { return .missingTerm }
+        guard !containsTerm(term, in: entries, excluding: id) else { return .duplicate }
+
+        var updated = entries
+        if let index {
+            updated[index].term = term
+            updated[index].aliases = aliases
+        } else {
+            updated.append(WordEntry(term: term, aliases: aliases))
+        }
+        return .changed(updated)
+    }
+
     // MARK: - Hinweis an Whisper
 
     /// Baut die Prompt-Tokens aus so vielen Begriffen, wie ins Budget passen.
@@ -76,6 +118,19 @@ enum WordLibrary {
         }
 
         return tokens.isEmpty ? nil : tokens
+    }
+
+    /// Wurde ein 30-Sekunden-Abschnitt mitten im Text abgebrochen? Vollständige Abschnitte
+    /// enden mit einer Zeitmarke, abgebrochene mit Text.
+    /// - Parameters:
+    ///   - windowTokens: Alle Tokens des Abschnitts in Ausgabereihenfolge.
+    ///   - specialTokenBegin: Ab diesem Wert sind Tokens keine Wörter.
+    ///   - timeTokenBegin: Ab diesem Wert sind Tokens Zeitmarken.
+    static func isCutOff(windowTokens: [Int], specialTokenBegin: Int, timeTokenBegin: Int) -> Bool {
+        // Steuerzeichen wie das Ende-Token zählen nicht, Zeitmarken schon.
+        let last = windowTokens.last { $0 < specialTokenBegin || $0 >= timeTokenBegin }
+        guard let last else { return false }
+        return last < specialTokenBegin
     }
 
     // MARK: - Ersetzungsregeln

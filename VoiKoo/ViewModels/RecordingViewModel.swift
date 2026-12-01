@@ -348,6 +348,9 @@ final class RecordingViewModel: ObservableObject {
                 language:  language,
                 terms:     dictionary.map(\.term)
             )
+            // Ein Abbruch wirkt nur, wenn er hier geprüft wird: WhisperKit kann trotzdem
+            // noch ein Ergebnis liefern.
+            try Task.checkCancellation()
 
             guard !heard.isEmpty else {
                 state = .idle
@@ -375,6 +378,10 @@ final class RecordingViewModel: ObservableObject {
                     didRevise = result.didRevise
                 }
             }
+
+            // performRevision liefert auch bei Abbruch einen Text. Der darf weder
+            // eingefügt noch in den Verlauf übernommen werden.
+            try Task.checkCancellation()
 
             copyToConcealedPasteboard(finalText)
 
@@ -406,7 +413,7 @@ final class RecordingViewModel: ObservableObject {
             panelController.hide()
             state = .idle
 
-        } catch is CancellationError {
+        } catch where error is CancellationError || Task.isCancelled {
             // Vom Nutzer abgebrochen; forceAbort() hat bereits aufgeräumt.
         } catch {
             state = .error(error.localizedDescription)
