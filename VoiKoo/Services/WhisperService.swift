@@ -156,33 +156,53 @@ final class WhisperService: ObservableObject {
             }
         }
 
-        var text = try await decode(audioPath: audioPath, options: options, using: wk)
+        var result = try await decode(audioPath: audioPath, options: options, using: wk)
 
-        // Liefert der Hinweis gar nichts, einmal ohne ihn versuchen.
-        if text.isEmpty, options.promptTokens != nil {
+        // Der Hinweis belegt Platz, der je Abschnitt für den Text fehlt. Läuft einer voll,
+        // überspringt WhisperKit seinen Rest. Dann (oder wenn gar nichts herauskommt)
+        // einmal ohne Hinweis wiederholen.
+        if options.promptTokens != nil, result.text.isEmpty || result.isCutOff {
             try Task.checkCancellation()
             print("[VoiKoo] Wiederhole Transkription ohne Wörterbuch-Hinweis")
             options.promptTokens = nil
-            text = try await decode(audioPath: audioPath, options: options, using: wk)
+            let retry = try await decode(audioPath: audioPath, options: options, using: wk)
+            if !retry.text.isEmpty {
+                result = retry
+            }
         }
 
-        guard !text.isEmpty else {
+        guard !result.text.isEmpty else {
             throw WhisperError.emptyResult
         }
 
-        return text
+        return result.text
     }
 
     // MARK: - Private
 
-    /// Ein Durchlauf, bereinigter Text.
+    /// Ein Durchlauf: bereinigter Text und ob ein Abschnitt abgeschnitten wurde.
     private func decode(
         audioPath: String,
         options: DecodingOptions,
         using wk: WhisperKit
-    ) async throws -> String {
+    ) async throws -> (text: String, isCutOff: Bool) {
         let results = try await wk.transcribe(audioPath: audioPath, decodeOptions: options)
-        return cleanTranscription(results.first?.text ?? "")
+        guard let result = results.first else { return ("", false) }
+
+        var isCutOff = false
+        if let special = wk.tokenizer?.specialTokens {
+            // Je 30-Sekunden-Abschnitt (gleicher Startpunkt) die Tokens zusammenfassen.
+            let windows = Dictionary(grouping: result.segments, by: \.seek).values
+            isCutOff = windows.contains { segments in
+                WordLibrary.isCutOff(
+                    windowTokens:      segments.sorted { $0.id < $1.id }.flatMap(\.tokens),
+                    specialTokenBegin: special.specialTokenBegin,
+                    timeTokenBegin:    special.timeTokenBegin
+                )
+            }
+        }
+
+        return (cleanTranscription(result.text), isCutOff)
     }
 
     /// Strips Whisper timing tags like "[00:00.000 --> 00:02.000]" that

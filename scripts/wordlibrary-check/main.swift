@@ -106,6 +106,43 @@ check(WordLibrary.parseAliases(" a, b ,,A , c"), ["a", "b", "c"], "Varianten zer
 check(WordLibrary.containsTerm(" meyer ", in: known), true, "Duplikat erkannt")
 check(WordLibrary.containsTerm("Meyer", in: known, excluding: known[1].id), false, "eigener Eintrag zählt nicht")
 
+// MARK: - Bearbeiten (Wechsel im Wörterbuch-Tab)
+
+func terms(_ result: WordLibrary.EditResult) -> [String] {
+    guard case .changed(let entries) = result else { return [] }
+    return entries.map { "\($0.term):\($0.aliases.joined(separator: "+"))" }
+}
+
+let pair = [WordEntry(term: "Meyer", aliases: ["Meier"]), WordEntry(term: "VoiKoo")]
+func edit(_ term: String, _ aliases: String, _ id: UUID?) -> WordLibrary.EditResult {
+    WordLibrary.applyEdit(term: term, aliases: aliases, to: id, in: pair)
+}
+
+check(edit("Meyer", "Meier", pair[0].id), .unchanged, "ohne Änderung")
+check(terms(edit("Meyer", "Meier, Maier", pair[0].id)),
+      ["Meyer:Meier+Maier", "VoiKoo:"], "Variante ergänzt, Reihenfolge bleibt")
+check(terms(edit(" Neu ", "neu eins", nil)),
+      ["Meyer:Meier", "VoiKoo:", "Neu:neu eins"], "neuer Eintrag")
+check(edit("", "", nil), .unchanged, "leere Felder")
+check(edit("", "Variante", nil), .missingTerm, "nur Variante")
+check(edit("  ", "Meier", pair[0].id), .missingTerm, "Schreibweise gelöscht")
+check(edit("voikoo", "", nil), .duplicate, "neu, aber doppelt")
+check(edit("VoiKoo", "", pair[0].id), .duplicate, "umbenannt in vorhandenen")
+check(edit("Rest", "", UUID()), .unchanged, "gelöschter Eintrag kommt nicht zurück")
+
+// MARK: - Abgeschnittene Abschnitte (ab 100 Steuerzeichen, ab 200 Zeitmarken)
+
+func cutOff(_ tokens: [Int]) -> Bool {
+    WordLibrary.isCutOff(windowTokens: tokens, specialTokenBegin: 100, timeTokenBegin: 200)
+}
+
+check(cutOff([200, 1, 2, 210]), false, "endet mit Zeitmarke")
+check(cutOff([200, 1, 2, 210, 101]), false, "Zeitmarke vor Ende-Token")
+check(cutOff([200, 1, 2, 101]), true, "endet mit Text vor Ende-Token")
+check(cutOff([200, 1, 210, 210, 2, 3]), true, "mitten im Text abgebrochen")
+check(cutOff([]), false, "leerer Abschnitt")
+check(cutOff([101]), false, "nur Ende-Token")
+
 // MARK: - Speicherung
 
 let folder = FileManager.default.temporaryDirectory

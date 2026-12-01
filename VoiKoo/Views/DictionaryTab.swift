@@ -7,10 +7,14 @@ struct DictionaryTab: View {
 
     @State private var entries: [WordEntry] = []
     @State private var selection: UUID?
+    /// Eintrag, dessen Daten gerade in den Feldern stehen (`nil` = neuer Eintrag).
+    @State private var editedID: UUID?
     @State private var term = ""
     @State private var aliases = ""
     @State private var loadFailed = false
     @State private var errorMessage: String?
+    /// Hinweis, dass eine Eingabe beim Wechsel nicht übernommen werden konnte.
+    @State private var rejectionMessage: String?
     /// Letzter Speichervorgang; neue warten darauf, damit die Reihenfolge stimmt.
     @State private var saveTask: Task<Void, Never>?
 
@@ -71,8 +75,8 @@ struct DictionaryTab: View {
                 .foregroundStyle(.secondary)
 
             HStack {
-                if let errorMessage {
-                    Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                if let message = errorMessage ?? rejectionMessage {
+                    Label(message, systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(.red)
                 } else if isDuplicate {
@@ -93,7 +97,16 @@ struct DictionaryTab: View {
         .padding()
         .disabled(loadFailed)
         .task { await load() }
-        .onChange(of: selection) { _, _ in fillFields() }
+        .onChange(of: selection) { _, newValue in
+            guard newValue != editedID else { return }
+            // Offene Eingaben übernehmen, bevor die Felder neu belegt werden.
+            commit()
+            editedID = newValue
+            fillFields()
+        }
+        .onDisappear {
+            if commit() { fillFields() }
+        }
     }
 
     // MARK: - Aktionen
@@ -116,31 +129,50 @@ struct DictionaryTab: View {
         aliases = selectedEntry?.aliases.joined(separator: ", ") ?? ""
     }
 
+    /// Übernimmt die Felder in die Liste und speichert.
+    /// - Returns: `true`, wenn sich etwas geändert hat.
+    @discardableResult
+    private func commit() -> Bool {
+        guard !loadFailed else { return false }
+        rejectionMessage = nil
+
+        switch WordLibrary.applyEdit(term: term, aliases: aliases, to: editedID, in: entries) {
+        case .unchanged:
+            return false
+        case .changed(let updated):
+            entries = updated
+            persist()
+            return true
+        case .missingTerm:
+            rejectionMessage = "Nicht gespeichert: Die Schreibweise fehlte."
+        case .duplicate:
+            rejectionMessage = "„\(trimmedTerm)“ nicht gespeichert: Den Begriff gibt es schon."
+        }
+        return false
+    }
+
     private func startNewEntry() {
+        commit()
+        clearSelection()
+    }
+
+    private func clearSelection() {
+        editedID = nil
         selection = nil
         fillFields()
     }
 
     private func save() {
-        guard !trimmedTerm.isEmpty, !isDuplicate, hasChanges else { return }
-        let parsed = WordLibrary.parseAliases(aliases)
-
-        if let index = entries.firstIndex(where: { $0.id == selection }) {
-            entries[index].term = trimmedTerm
-            entries[index].aliases = parsed
-            fillFields()
-        } else {
-            entries.append(WordEntry(term: trimmedTerm, aliases: parsed))
-            // Felder leeren, damit direkt der nächste Begriff eingegeben werden kann.
-            term = ""
-            aliases = ""
-        }
-        persist()
+        // Bei ungültiger Eingabe bleiben die Felder zum Korrigieren stehen.
+        guard !trimmedTerm.isEmpty, !isDuplicate, commit() else { return }
+        // Nach einem neuen Eintrag sind die Felder leer, bereit für den nächsten Begriff.
+        fillFields()
     }
 
     private func delete() {
         entries.removeAll { $0.id == selection }
-        startNewEntry()
+        rejectionMessage = nil
+        clearSelection()
         persist()
     }
 
