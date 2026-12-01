@@ -14,10 +14,12 @@
 		3B9807A5E227FC0AB2483DC3 /* RecordingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7273195C842DCC9E998E412F /* RecordingViewModel.swift */; };
 		42D11A9817B091DFB115B6E4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5974658A482602C855BD919C /* Assets.xcassets */; };
 		4CBF9BEA8028A76396ED3DB4 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E1450670B625033018E4AB /* AppSettings.swift */; };
+		6CC5AD3F84AF9FE75AD11C8A /* DictionaryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A95122BB0CEA912ED523287 /* DictionaryTab.swift */; };
 		7173FEA970C0404C343CBA77 /* RevisionStyle+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */; };
 		7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA8A9DB7409B6B211A27E60 /* AppDelegate.swift */; };
 		89D898510BD52D4DE897DFE4 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516EAC96F691A3991CCFE08B /* WaveformView.swift */; };
 		A14BD29E00078467DC062A7A /* HUDController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266BED74EBC534E518FD7FA7 /* HUDController.swift */; };
+		AA0AB3A931F4302C2E8FEDB4 /* WordLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EBF530390834A458AC0D52 /* WordLibrary.swift */; };
 		AB63C2025B903CC9048A7A48 /* FoundationModelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */; };
 		B19FBACBE09F6015A9571E06 /* VoiKooApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6049C47A2F68437686614803 /* VoiKooApp.swift */; };
 		BE9979AC78F77EF177A9D8AE /* RecordingPanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B687CD5D7F7F7AA88CF7BD /* RecordingPanelContent.swift */; };
@@ -25,16 +27,20 @@
 		DF1214EDD4B87FDDF0B35A51 /* RecordingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCEEF97F7203D79849BF05BA /* RecordingPanel.swift */; };
 		DFDF8092BEDEFA67C0C68633 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 527DF4E17F2FBEF17D414B28 /* KeyboardShortcuts */; };
 		E7E4E51D59DF7357DE4C3168 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 996C07247C4EE39F37F6C725 /* SettingsView.swift */; };
+		E9958D6FFAA91A605CA0F425 /* WordLibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		09EBF530390834A458AC0D52 /* WordLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordLibrary.swift; sourceTree = "<group>"; };
 		266BED74EBC534E518FD7FA7 /* HUDController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDController.swift; sourceTree = "<group>"; };
 		42B687CD5D7F7F7AA88CF7BD /* RecordingPanelContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPanelContent.swift; sourceTree = "<group>"; };
 		516EAC96F691A3991CCFE08B /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
 		5974658A482602C855BD919C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordLibraryService.swift; sourceTree = "<group>"; };
 		6049C47A2F68437686614803 /* VoiKooApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiKooApp.swift; sourceTree = "<group>"; };
 		6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RevisionStyle+UI.swift"; sourceTree = "<group>"; };
 		7273195C842DCC9E998E412F /* RecordingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingViewModel.swift; sourceTree = "<group>"; };
+		7A95122BB0CEA912ED523287 /* DictionaryTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryTab.swift; sourceTree = "<group>"; };
 		7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelService.swift; sourceTree = "<group>"; };
 		82E1450670B625033018E4AB /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		996C07247C4EE39F37F6C725 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -69,6 +75,7 @@
 				7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */,
 				EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */,
 				B62044985D3B0E2308534CD7 /* WhisperService.swift */,
+				5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -101,6 +108,7 @@
 		6888F5B29AB232BC5D626909 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				7A95122BB0CEA912ED523287 /* DictionaryTab.swift */,
 				266BED74EBC534E518FD7FA7 /* HUDController.swift */,
 				FCEEF97F7203D79849BF05BA /* RecordingPanel.swift */,
 				42B687CD5D7F7F7AA88CF7BD /* RecordingPanelContent.swift */,
@@ -124,6 +132,7 @@
 			children = (
 				82E1450670B625033018E4AB /* AppSettings.swift */,
 				9B23EE6508B554627FD6319B /* HistoryEntry.swift */,
+				09EBF530390834A458AC0D52 /* WordLibrary.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -228,6 +237,7 @@
 				7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */,
 				4CBF9BEA8028A76396ED3DB4 /* AppSettings.swift in Sources */,
 				CCF658D476569563182E79DD /* AudioRecorder.swift in Sources */,
+				6CC5AD3F84AF9FE75AD11C8A /* DictionaryTab.swift in Sources */,
 				AB63C2025B903CC9048A7A48 /* FoundationModelService.swift in Sources */,
 				A14BD29E00078467DC062A7A /* HUDController.swift in Sources */,
 				1D12FDB80AC5B00BCE370C41 /* HistoryEntry.swift in Sources */,
@@ -240,6 +250,8 @@
 				B19FBACBE09F6015A9571E06 /* VoiKooApp.swift in Sources */,
 				89D898510BD52D4DE897DFE4 /* WaveformView.swift in Sources */,
 				16DC5CDB79A569C56D63EF02 /* WhisperService.swift in Sources */,
+				AA0AB3A931F4302C2E8FEDB4 /* WordLibrary.swift in Sources */,
+				E9958D6FFAA91A605CA0F425 /* WordLibraryService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

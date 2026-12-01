@@ -1,6 +1,6 @@
 // SettingsView.swift
 // Settings window opened via Cmd+, or from the menu bar dropdown.
-// Three tabs: System, General, and Prompts.
+// Four tabs: System, General, Prompts, and Dictionary.
 
 import SwiftUI
 import AVFoundation
@@ -25,6 +25,9 @@ struct SettingsView: View {
             PromptsTab()
                 .tabItem { Label("Prompts", systemImage: "text.bubble") }
                 .environmentObject(settings)
+
+            DictionaryTab()
+                .tabItem { Label("Wörterbuch", systemImage: "character.book.closed") }
         }
         .padding()
     }
