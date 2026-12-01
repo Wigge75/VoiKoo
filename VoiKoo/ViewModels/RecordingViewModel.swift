@@ -397,6 +397,8 @@ final class RecordingViewModel: ObservableObject {
             panelController.hide()
             state = .idle
 
+        } catch is CancellationError {
+            // Vom Nutzer abgebrochen; forceAbort() hat bereits aufgeräumt.
         } catch {
             state = .error(error.localizedDescription)
             try? await Task.sleep(nanoseconds: 3_000_000_000)

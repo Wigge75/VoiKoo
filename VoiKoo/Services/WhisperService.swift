@@ -39,6 +39,8 @@ final class WhisperService: ObservableObject {
 
     private var whisperKit: WhisperKit?
     private var loadedModelName = ""
+    /// Laufender Ladevorgang. Eine Transkription kurz nach dem App-Start wartet darauf.
+    private var loadTask: Task<Void, Never>?
 
     // MARK: - Model Management
 
@@ -50,6 +52,14 @@ final class WhisperService: ObservableObject {
         loadState = .downloading(progress: 0)
         loadedModelName = modelName
 
+        let task = Task { await performLoad(modelName) }
+        loadTask = task
+        await task.value
+    }
+
+    /// Lädt herunter und in den Speicher. Wurde währenddessen ein anderes Modell
+    /// gewählt, wird das Ergebnis verworfen.
+    private func performLoad(_ modelName: String) async {
         do {
             // downloadBase leitet den HuggingFace-Download in den Sandbox-eigenen
             // Application-Support-Ordner um. Ohne diese Angabe würde WhisperKit nach
@@ -64,27 +74,17 @@ final class WhisperService: ObservableObject {
 
             let wk = try await WhisperKit(config)
 
-            // modelStateCallback liefert Download- und Kompilierungs-Fortschritt
-            wk.modelStateCallback = { [weak self] _, newState in
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    switch newState {
-                    case .downloading:
-                        let p = wk.progress.fractionCompleted
-                        self.loadState = .downloading(progress: p)
-                    case .downloaded, .loading, .prewarming, .prewarmed:
-                        self.loadState = .compiling
-                    case .loaded:
-                        self.loadState = .ready
-                    default:
-                        break
-                    }
-                }
-            }
+            guard loadedModelName == modelName else { return }
+
+            // Explizit laden: WhisperKit würde das sonst erst beim ersten Diktat tun.
+            loadState = .compiling
+            try await wk.loadModels()
+            guard loadedModelName == modelName else { return }
 
             whisperKit = wk
             loadState = .ready
         } catch {
+            guard loadedModelName == modelName else { return }
             loadState = .failed(error.localizedDescription)
             whisperKit = nil
         }
@@ -97,6 +97,10 @@ final class WhisperService: ObservableObject {
     ///   - audioPath: Full path to a WAV/M4A/MP3 file.
     ///   - language: ISO 639-1 language code (e.g. "de", "en"), or nil for auto-detect.
     func transcribe(audioPath: String, language: String? = nil) async throws -> String {
+        if whisperKit == nil {
+            await loadTask?.value
+            try Task.checkCancellation()
+        }
         guard let wk = whisperKit else {
             throw WhisperError.notLoaded
         }
