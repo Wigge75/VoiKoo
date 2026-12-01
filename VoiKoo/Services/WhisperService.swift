@@ -107,7 +107,8 @@ final class WhisperService: ObservableObject {
 
         let options = DecodingOptions(
             language:          language,
-            topK:              1,      // greedy decoding: ~3–5× schneller, minimal weniger akkurat
+            // Ohne diese Angabe nimmt WhisperKit bei „Automatisch“ Englisch an.
+            detectLanguage:    language == nil,
             withoutTimestamps: true    // wird ohnehin entfernt; sauberere Ausgabe
         )
 
