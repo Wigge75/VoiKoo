@@ -16,6 +16,9 @@ packages:
   WhisperKit:
     url: https://github.com/argmaxinc/argmax-oss-swift.git
     from: "1.1.1"
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    exactVersion: "0.18.7"
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts.git
     from: "2.2.0"
@@ -34,6 +37,8 @@ targets:
     dependencies:
       - package: WhisperKit
         product: WhisperKit
+      - package: FluidAudio
+        product: FluidAudio
       - package: KeyboardShortcuts
         product: KeyboardShortcuts
     settings:

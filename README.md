@@ -4,8 +4,8 @@ Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 
 **Aktuelle Version:** 2.1.1
 
-- **Diktat-Modus**: Sprache → Whisper → Text in Zwischenablage (oder direkt einfügen)
-- **Überarbeitungs-Modus**: Sprache → Whisper → Apple Intelligence verfeinert → Text in Zwischenablage (oder direkt einfügen)
+- **Diktat-Modus**: Sprache → Parakeet oder Whisper → Text in Zwischenablage (oder direkt einfügen)
+- **Überarbeitungs-Modus**: Sprache → Parakeet oder Whisper → Apple Intelligence verfeinert → Text in Zwischenablage (oder direkt einfügen)
 - **Auto-Paste**: Text wird direkt in das zuletzt fokussierte Eingabefeld eingefügt — kein manuelles ⌘V nötig
 - **Anpassbare Prompts**: Die KI-Anweisungen für jeden Überarbeitungs-Stil sind direkt in der App editierbar
 - **System-Setup**: Mikrofon, Bedienungshilfen, Auto-Paste und Apple Intelligence an einem Ort prüfen
@@ -88,7 +88,7 @@ Die Stil-Shortcuts (⌥1/⌥2/⌥3) wechseln automatisch in den Überarbeitungs-
 1. In das gewünschte Textfeld klicken
 2. **⌥Space** halten → Panel erscheint, Aufnahme startet
 3. Sprechen
-4. **⌥Space** loslassen → Whisper transkribiert, Apple Intelligence verfeinert
+4. **⌥Space** loslassen → Spracherkennung transkribiert, Apple Intelligence verfeinert
 5. Text landet in der Zwischenablage — bei aktiviertem Auto-Paste direkt im Textfeld
 
 ### Auto-Paste
@@ -150,7 +150,7 @@ Die Prompts werden dauerhaft gespeichert und beim nächsten Start wiederhergeste
 | Modus | Allgemein | Diktat oder Überarbeiten |
 | Standard-Stil | Allgemein | Beruflich / Locker / Mit Emojis |
 | Sprache | Allgemein | Deutsch / Englisch / Auto-Erkennung usw. |
-| Whisper-Modell | Allgemein | Schnell bis Beste Qualität |
+| Spracherkennung | Allgemein | Parakeet Ultra (Standard) oder Whisper in drei Größen |
 | System-Prompts | Prompts | KI-Anweisungen pro Überarbeitungs-Stil frei editierbar |
 | Wörterbuch | Wörterbuch | Eigennamen und Fachbegriffe samt Ersetzungsregeln |
 
@@ -160,26 +160,29 @@ Die Prompts werden dauerhaft gespeichert und beim nächsten Start wiederhergeste
 
 Unter **Einstellungen → Wörterbuch** trägst du Namen und Fachbegriffe in der gewünschten Schreibweise ein.
 
-- **Hinweis an Whisper:** Die obersten Begriffe werden bei der Erkennung mitgegeben (begrenzter Platz, grob 15–25 Namen). Das erhöht die Trefferchance, ohne Garantie. Reihenfolge per Ziehen ändern.
+- **Hinweis an die Spracherkennung:** Parakeet bevorzugt alle Begriffe ab drei Buchstaben beim Erkennen. Whisper bekommt nur die obersten mit (begrenzter Platz, grob 15–25 Namen). Das erhöht die Trefferchance, ohne Garantie. Reihenfolge per Ziehen ändern.
 - **Oft gehört als:** Optionale Varianten, durch Komma getrennt. Sie werden nach der Erkennung immer durch die Schreibweise ersetzt (nur ganze Wörter, Groß-/Kleinschreibung egal). In Zusammensetzungen mit Bindestrich wird nicht ersetzt; trage z. B. „Voiko-App“ als eigene Variante ein. Keine Alltagswörter verwenden.
 - **Überarbeitungs-Modus:** Vorkommende Begriffe gehen mit der Bitte an Apple Intelligence, die Schreibweise beizubehalten.
 
-Tipp: Wie Whisper ein Wort gehört hat, steht im Verlauf (`history.json`, Feld `transcript`).
+Tipp: Wie die Spracherkennung ein Wort gehört hat, steht im Verlauf (`history.json`, Feld `transcript`).
 
 Die Einträge bleiben lokal unter `Application Support/VoiKoo/dictionary.json`.
 
 ---
 
-## Whisper-Modelle
+## Spracherkennung
 
 | Modell | Größe | Empfehlung |
 |---|---|---|
-| Schnell | ~150 MB | Sehr schnell, ausreichend für einfache Texte |
-| Ausgewogen | ~216 MB | Empfohlen für normale Nutzung |
-| Beste Qualität | ~632 MB | Höchste Genauigkeit, etwas langsamer |
+| **Parakeet Ultra** (Standard) | ~630 MB | Schnell und sehr genau, erfindet bei Pausen keinen Text. 25 europäische Sprachen, erkennt die Sprache selbst |
+| Whisper Schnell | ~150 MB | Sehr schnell, ausreichend für einfache Texte |
+| Whisper Ausgewogen | ~216 MB | Kleiner Download, rund 100 Sprachen |
+| Whisper Beste Qualität | ~632 MB | Für Sprachen außerhalb Europas, Sprache fest einstellbar |
+
+Parakeet Ultra ist NVIDIA Parakeet TDT 0.6B v3, nachtrainiert von Moondream, ausgeführt über FluidAudio. Wer vor Version 2.3 bewusst ein Whisper-Modell gewählt hatte, behält es.
 
 Das Modell wird beim ersten Start automatisch heruntergeladen (Internetverbindung nötig).  
-Den Fortschritt siehst du in **Einstellungen → Allgemein → Whisper-Modell**:
+Den Fortschritt siehst du in **Einstellungen → Allgemein → Spracherkennung**:
 - **Lädt herunter… X%** — einmaliger Download
 - **Modell wird kompiliert…** — einmalige CoreML-Spezialisierung für deinen Chip (~2 Min.)
 
@@ -196,9 +199,9 @@ Danach vollständig offline.
 ### Auto-Paste funktioniert nicht
 → Bedienungshilfen-Berechtigung fehlt: **Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen → VoiKoo aktivieren**
 
-### Whisper-Modell lädt nicht
+### Modell lädt nicht
 → Internetverbindung beim ersten Start erforderlich. Danach vollständig offline.  
-→ Fortschritt in **Einstellungen (⌘,) → Allgemein → Whisper-Modell** sichtbar.
+→ Fortschritt in **Einstellungen (⌘,) → Allgemein → Spracherkennung** sichtbar.
 
 ### App erscheint nicht in der Menüleiste
 → App neu starten.
@@ -209,7 +212,7 @@ Danach vollständig offline.
 
 1. VoiKoo beenden (Menüleiste → „VoiKoo beenden")
 2. `VoiKoo.app` in den Papierkorb
-3. Optional Modelle löschen: `rm -rf ~/Library/Containers/com.stefanwiggeshoff.VoiKoo/Data/Library/Caches/`
+3. Optional Modelle löschen: `rm -rf ~/Library/Containers/com.stefanwiggeshoff.VoiKoo/Data/Library/Application\ Support/{models,FluidAudio}`
 4. Optional Einstellungen löschen: `defaults delete com.stefanwiggeshoff.VoiKoo`
 
 ---
@@ -217,8 +220,20 @@ Danach vollständig offline.
 ## Technologie
 
 - **Swift** / **SwiftUI** / **AppKit**
-- **WhisperKit** — lokale Spracherkennung via Apple Neural Engine (Core ML)
+- **FluidAudio** — lokale Spracherkennung mit Parakeet Ultra via Apple Neural Engine (Core ML)
+- **WhisperKit** — lokale Spracherkennung mit Whisper via Apple Neural Engine (Core ML)
 - **FoundationModels** — Apple Intelligence on-device KI (macOS 26+)
 - **AVFoundation** — Mikrofon-Aufnahme
 - **KeyboardShortcuts** — globale Tastenkürzel
 - Kein Cloud-Dienst, keine Telemetrie, alle Daten bleiben lokal
+
+## Drittanbieter und Lizenzen
+
+| Komponente | Urheber | Lizenz |
+|---|---|---|
+| Parakeet TDT 0.6B v3 (Modell) | NVIDIA | CC BY 4.0 |
+| Parakeet Ultra (nachtrainiertes Modell) | Moondream | CC BY 4.0 |
+| FluidAudio | FluidInference | Apache 2.0 |
+| Whisper (Modelle) | OpenAI | MIT |
+| WhisperKit | Argmax | MIT |
+| KeyboardShortcuts | Sindre Sorhus | MIT |

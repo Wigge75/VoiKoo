@@ -18,6 +18,7 @@
 		7173FEA970C0404C343CBA77 /* RevisionStyle+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */; };
 		7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA8A9DB7409B6B211A27E60 /* AppDelegate.swift */; };
 		89D898510BD52D4DE897DFE4 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516EAC96F691A3991CCFE08B /* WaveformView.swift */; };
+		A0CC242486A4FDE1F1355614 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 527DF4E17F2FBEF17D414B28 /* KeyboardShortcuts */; };
 		A14BD29E00078467DC062A7A /* HUDController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266BED74EBC534E518FD7FA7 /* HUDController.swift */; };
 		AA0AB3A931F4302C2E8FEDB4 /* WordLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EBF530390834A458AC0D52 /* WordLibrary.swift */; };
 		AB63C2025B903CC9048A7A48 /* FoundationModelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */; };
@@ -25,14 +26,16 @@
 		BE9979AC78F77EF177A9D8AE /* RecordingPanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B687CD5D7F7F7AA88CF7BD /* RecordingPanelContent.swift */; };
 		CCF658D476569563182E79DD /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E757ACAF1C35C3BEFA07E2C7 /* AudioRecorder.swift */; };
 		DF1214EDD4B87FDDF0B35A51 /* RecordingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCEEF97F7203D79849BF05BA /* RecordingPanel.swift */; };
-		DFDF8092BEDEFA67C0C68633 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 527DF4E17F2FBEF17D414B28 /* KeyboardShortcuts */; };
+		DFDF8092BEDEFA67C0C68633 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = D3FBCAE67B367A69831C0AAD /* FluidAudio */; };
 		E7E4E51D59DF7357DE4C3168 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 996C07247C4EE39F37F6C725 /* SettingsView.swift */; };
 		E9958D6FFAA91A605CA0F425 /* WordLibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */; };
+		F9E496C29E38DC9E8CC25316 /* ParakeetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BE432A488649821806DC3A /* ParakeetService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		09EBF530390834A458AC0D52 /* WordLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordLibrary.swift; sourceTree = "<group>"; };
 		266BED74EBC534E518FD7FA7 /* HUDController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDController.swift; sourceTree = "<group>"; };
+		36BE432A488649821806DC3A /* ParakeetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParakeetService.swift; sourceTree = "<group>"; };
 		42B687CD5D7F7F7AA88CF7BD /* RecordingPanelContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPanelContent.swift; sourceTree = "<group>"; };
 		516EAC96F691A3991CCFE08B /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
 		5974658A482602C855BD919C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -61,7 +64,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3407071C4135DA14C972D0EC /* WhisperKit in Frameworks */,
-				DFDF8092BEDEFA67C0C68633 /* KeyboardShortcuts in Frameworks */,
+				DFDF8092BEDEFA67C0C68633 /* FluidAudio in Frameworks */,
+				A0CC242486A4FDE1F1355614 /* KeyboardShortcuts in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,6 +78,7 @@
 				E757ACAF1C35C3BEFA07E2C7 /* AudioRecorder.swift */,
 				7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */,
 				EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */,
+				36BE432A488649821806DC3A /* ParakeetService.swift */,
 				B62044985D3B0E2308534CD7 /* WhisperService.swift */,
 				5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */,
 			);
@@ -178,6 +183,7 @@
 			name = VoiKoo;
 			packageProductDependencies = (
 				D1BF80DB6A21BD01ED9ED2F4 /* WhisperKit */,
+				D3FBCAE67B367A69831C0AAD /* FluidAudio */,
 				527DF4E17F2FBEF17D414B28 /* KeyboardShortcuts */,
 			);
 			productName = VoiKoo;
@@ -205,6 +211,7 @@
 			mainGroup = 711DA02B972CE1196EBB3483;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				79D9AF6197B2AE8F24586125 /* XCRemoteSwiftPackageReference "FluidAudio" */,
 				3320F3D93A78FCBB3AABDDE5 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 				EF6D409B659DE63CC57F7050 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
 			);
@@ -242,6 +249,7 @@
 				A14BD29E00078467DC062A7A /* HUDController.swift in Sources */,
 				1D12FDB80AC5B00BCE370C41 /* HistoryEntry.swift in Sources */,
 				33AFB3E1C7EB3AE4DFF61900 /* HistoryService.swift in Sources */,
+				F9E496C29E38DC9E8CC25316 /* ParakeetService.swift in Sources */,
 				DF1214EDD4B87FDDF0B35A51 /* RecordingPanel.swift in Sources */,
 				BE9979AC78F77EF177A9D8AE /* RecordingPanelContent.swift in Sources */,
 				3B9807A5E227FC0AB2483DC3 /* RecordingViewModel.swift in Sources */,
@@ -456,6 +464,14 @@
 				minimumVersion = 2.2.0;
 			};
 		};
+		79D9AF6197B2AE8F24586125 /* XCRemoteSwiftPackageReference "FluidAudio" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/FluidInference/FluidAudio.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.18.7;
+			};
+		};
 		EF6D409B659DE63CC57F7050 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/argmaxinc/argmax-oss-swift.git";
@@ -476,6 +492,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = EF6D409B659DE63CC57F7050 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
 			productName = WhisperKit;
+		};
+		D3FBCAE67B367A69831C0AAD /* FluidAudio */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 79D9AF6197B2AE8F24586125 /* XCRemoteSwiftPackageReference "FluidAudio" */;
+			productName = FluidAudio;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

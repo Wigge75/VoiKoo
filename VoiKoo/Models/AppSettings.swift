@@ -41,6 +41,36 @@ enum RevisionStyle: String, CaseIterable, Identifiable, Codable {
 
 }
 
+/// Welche Spracherkennung transkribiert.
+enum TranscriptionEngine: String {
+    case parakeet
+    case whisper
+}
+
+/// Ein Eintrag der Modellwahl: Parakeet oder eine Whisper-Größe.
+enum TranscriptionModel: Hashable, CaseIterable, Identifiable {
+    case parakeet
+    case whisper(WhisperModelSize)
+
+    static var allCases: [TranscriptionModel] {
+        [.parakeet] + WhisperModelSize.allCases.map { .whisper($0) }
+    }
+
+    var displayName: String {
+        switch self {
+        case .parakeet:          return "Parakeet Ultra – empfohlen (~630 MB)"
+        case .whisper(let size): return "Whisper \(size.displayName)"
+        }
+    }
+
+    var id: String {
+        switch self {
+        case .parakeet:          return "parakeet"
+        case .whisper(let size): return "whisper-\(size.rawValue)"
+        }
+    }
+}
+
 enum WhisperModelSize: String, CaseIterable, Identifiable {
     case fast     = "tiny"
     case balanced = "small_216MB"
@@ -71,8 +101,26 @@ final class AppSettings: ObservableObject {
         didSet { UserDefaults.standard.set(mode.rawValue, forKey: Keys.mode) }
     }
 
+    @Published var engine: TranscriptionEngine {
+        didSet { UserDefaults.standard.set(engine.rawValue, forKey: Keys.engine) }
+    }
+
     @Published var whisperModel: WhisperModelSize {
         didSet { UserDefaults.standard.set(whisperModel.rawValue, forKey: Keys.whisperModel) }
+    }
+
+    /// Gewähltes Modell als ein Wert, für die Auswahlliste in den Einstellungen.
+    var transcriptionModel: TranscriptionModel {
+        get { engine == .parakeet ? .parakeet : .whisper(whisperModel) }
+        set {
+            switch newValue {
+            case .parakeet:
+                engine = .parakeet
+            case .whisper(let size):
+                whisperModel = size
+                engine = .whisper
+            }
+        }
     }
 
     /// ISO 639-1 language code for Whisper transcription.
@@ -138,6 +186,10 @@ final class AppSettings: ObservableObject {
     private init() {
         let defaults = UserDefaults.standard
         mode = RecordingMode(rawValue: defaults.string(forKey: Keys.mode) ?? "") ?? .dictation
+        // Ein gespeichertes Whisper-Modell heißt: bewusst gewählt (gespeichert wird erst bei
+        // Änderung). Diese Nutzer behalten Whisper, alle anderen bekommen Parakeet.
+        engine = TranscriptionEngine(rawValue: defaults.string(forKey: Keys.engine) ?? "")
+            ?? (defaults.string(forKey: Keys.whisperModel) != nil ? .whisper : .parakeet)
         whisperModel = WhisperModelSize(rawValue: defaults.string(forKey: Keys.whisperModel) ?? "") ?? .balanced
         language = defaults.string(forKey: Keys.language) ?? "de"
         revisionStyle = RevisionStyle(rawValue: defaults.string(forKey: Keys.revisionStyle) ?? "") ?? .beruflich
@@ -204,6 +256,7 @@ final class AppSettings: ObservableObject {
 
     private enum Keys {
         static let mode            = "vs_mode"
+        static let engine          = "vs_engine"
         static let whisperModel    = "vs_whisperModel"
         static let language        = "vs_language"
         static let revisionStyle   = "vs_revisionStyle"

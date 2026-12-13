@@ -37,7 +37,7 @@ struct DictionaryTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Namen und Fachbegriffe in der gewünschten Schreibweise. Obere Einträge haben Vorrang (zum Verschieben ziehen). Bei der Erkennung berücksichtigt Whisper nur eine begrenzte Zahl; Ersetzungen gelten für alle.")
+            Text("Namen und Fachbegriffe in der gewünschten Schreibweise. Obere Einträge haben Vorrang (zum Verschieben ziehen). Die Spracherkennung bevorzugt diese Begriffe (Whisper nur eine begrenzte Zahl); Ersetzungen gelten für alle.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

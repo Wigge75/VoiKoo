@@ -24,7 +24,7 @@ enum WhisperError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notLoaded:    return "Whisper-Modell ist noch nicht geladen"
+        case .notLoaded:    return "Sprachmodell ist noch nicht geladen"
         case .emptyResult:  return "Transkription ergab keinen Text"
         }
     }

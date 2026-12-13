@@ -212,7 +212,7 @@ private struct GeneralTab: View {
                     .pickerStyle(.menu)
 
                     Label(
-                        "Überarbeitungs-Modus: Whisper transkribiert, KI verfeinert den Text im gewählten Stil.",
+                        "Überarbeitungs-Modus: Die Spracherkennung transkribiert, KI verfeinert den Text im gewählten Stil.",
                         systemImage: "info.circle"
                     )
                     .font(.caption)
@@ -239,24 +239,30 @@ private struct GeneralTab: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Whisper-Modell") {
-                Picker("Modell", selection: $settings.whisperModel) {
-                    ForEach(WhisperModelSize.allCases) { model in
+            Section("Spracherkennung") {
+                Picker("Modell", selection: $settings.transcriptionModel) {
+                    ForEach(TranscriptionModel.allCases) { model in
                         Text(model.displayName).tag(model)
                     }
                 }
-                .onChange(of: settings.whisperModel) { _, _ in
-                    viewModel.reloadWhisperModel()
+                .onChange(of: settings.transcriptionModel) { _, _ in
+                    viewModel.reloadTranscriptionModel()
                 }
 
                 HStack {
                     Text("Status:")
                         .foregroundStyle(.secondary)
-                    WhisperStatusView()
-                        .environmentObject(viewModel)
+                    switch settings.engine {
+                    case .parakeet:
+                        ModelStatusView(service: viewModel.parakeetService, downloadSize: "~630 MB")
+                    case .whisper:
+                        ModelStatusView(service: viewModel.whisperService, downloadSize: "bis ~630 MB")
+                    }
                 }
 
-                Text("Das Modell wird beim ersten Mal automatisch heruntergeladen (~216 MB für Ausgewogen).")
+                Text(settings.engine == .parakeet
+                     ? "Parakeet Ultra: schnell und genau, 25 europäische Sprachen. Wird beim ersten Mal heruntergeladen (~630 MB)."
+                     : "Whisper: rund 100 Sprachen, Sprache fest einstellbar. Wird beim ersten Mal heruntergeladen.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -335,13 +341,23 @@ private struct PromptsTab: View {
     }
 }
 
-// MARK: - Whisper Status View
+// MARK: - Model Status View
 
-private struct WhisperStatusView: View {
-    @EnvironmentObject var viewModel: RecordingViewModel
+/// Gemeinsame Schnittstelle von Whisper- und Parakeet-Dienst für die Statusanzeige.
+@MainActor
+protocol ModelLoadReporting: ObservableObject {
+    var loadState: WhisperLoadState { get }
+}
+
+extension WhisperService: ModelLoadReporting {}
+extension ParakeetService: ModelLoadReporting {}
+
+private struct ModelStatusView<Service: ModelLoadReporting>: View {
+    @ObservedObject var service: Service
+    let downloadSize: String
 
     var body: some View {
-        switch viewModel.whisperService.loadState {
+        switch service.loadState {
         case .idle:
             Text("Nicht geladen")
                 .foregroundStyle(.secondary)
@@ -355,7 +371,7 @@ private struct WhisperStatusView: View {
                 }
                 ProgressView(value: progress > 0 ? progress : nil)
                     .frame(maxWidth: 200)
-                Text("Einmalig ~300 MB von HuggingFace — bitte warten.")
+                Text("Einmalig \(downloadSize) von HuggingFace — bitte warten.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

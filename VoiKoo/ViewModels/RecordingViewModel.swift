@@ -51,6 +51,7 @@ final class RecordingViewModel: ObservableObject {
     // Services — all created once and reused
     let audioRecorder  = AudioRecorder()
     let whisperService = WhisperService()
+    let parakeetService = ParakeetService()
     let hud            = HUDController()
 
     private var settings: AppSettings { AppSettings.shared }
@@ -135,7 +136,7 @@ final class RecordingViewModel: ObservableObject {
         }
 
         Task {
-            await whisperService.loadModel(settings.whisperModel.rawValue)
+            await loadActiveModel()
             let history = await HistoryService.shared.load()
             recentHistory = Array(history.prefix(10))
         }
@@ -193,8 +194,27 @@ final class RecordingViewModel: ObservableObject {
         state = .idle
     }
 
-    func reloadWhisperModel() {
-        Task { await whisperService.loadModel(settings.whisperModel.rawValue) }
+    /// Lädt das Modell der gewählten Spracherkennung (nach Wechsel in den Einstellungen).
+    func reloadTranscriptionModel() {
+        Task { await loadActiveModel() }
+    }
+
+    private func loadActiveModel() async {
+        switch settings.engine {
+        case .parakeet: await parakeetService.loadModel()
+        case .whisper:  await whisperService.loadModel(settings.whisperModel.rawValue)
+        }
+    }
+
+    private func transcribe(audioPath: String, language: String?, terms: [String]) async throws -> String {
+        switch settings.engine {
+        case .parakeet:
+            // Nach einem Wechsel in den Einstellungen kann das Laden noch ausstehen.
+            await parakeetService.loadModel()
+            return try await parakeetService.transcribe(audioPath: audioPath, language: language, terms: terms)
+        case .whisper:
+            return try await whisperService.transcribe(audioPath: audioPath, language: language, terms: terms)
+        }
     }
 
     /// Kopiert das Ergebnis eines früheren Verlauf-Eintrags erneut in die Zwischenablage.
@@ -343,12 +363,12 @@ final class RecordingViewModel: ObservableObject {
             let language = settings.language == "auto" ? nil : settings.language
             // Ein unlesbares Wörterbuch darf das Diktieren nicht blockieren.
             let dictionary = (try? await WordLibraryService.shared.load()) ?? []
-            let heard = try await whisperService.transcribe(
+            let heard = try await transcribe(
                 audioPath: fileURL.path,
                 language:  language,
                 terms:     dictionary.map(\.term)
             )
-            // Ein Abbruch wirkt nur, wenn er hier geprüft wird: WhisperKit kann trotzdem
+            // Ein Abbruch wirkt nur, wenn er hier geprüft wird: die Spracherkennung kann trotzdem
             // noch ein Ergebnis liefern.
             try Task.checkCancellation()
 
@@ -394,7 +414,7 @@ final class RecordingViewModel: ObservableObject {
                 let entry = HistoryEntry(
                     mode:       capturedMode,
                     style:      capturedMode == .revision ? capturedStyle : nil,
-                    // Rohe Whisper-Ausgabe: zeigt, welche Varianten ins Wörterbuch gehören.
+                    // Rohe Ausgabe der Spracherkennung: zeigt, welche Varianten ins Wörterbuch gehören.
                     transcript: heard,
                     result:     finalText
                 )

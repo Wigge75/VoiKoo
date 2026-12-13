@@ -192,7 +192,9 @@ Gesundheit sowie nach dem Produkthaftungsgesetz bleibt unberührt.
 ## 8. Datenverarbeitung
 
 VoiKoo verarbeitet Audiodaten und Text ausschließlich lokal auf
-dem Gerät des Lizenznehmers (WhisperKit, Apple Intelligence). Es findet
+dem Gerät des Lizenznehmers (Parakeet über FluidAudio, WhisperKit, Apple
+Intelligence). Die Sprachmodelle werden einmalig von Hugging Face geladen;
+dabei werden keine Aufnahmen oder Texte übertragen. Es findet
 keine Übertragung von Aufnahmen oder transkribierten Texten an Server
 des Lizenzgebers statt. [FALLS DOCH TELEMETRIE/CRASH-REPORTS/LIZENZ-
 PRÜFUNG STATTFINDET: hier ergänzen und eine Datenschutzerklärung
