@@ -24,6 +24,9 @@ final class FloatingPanel: NSPanel {
         backgroundColor    = .clear
         isOpaque           = false
         hasShadow          = true
+        // Auf jedem Schreibtisch und über Vollbild-Apps sichtbar, nicht nur auf dem,
+        // auf dem das Fenster zum ersten Mal erschien.
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
     }
 
     override var canBecomeKey:  Bool { false }
@@ -34,6 +37,8 @@ final class FloatingPanel: NSPanel {
 
 @MainActor
 final class PanelController {
+
+    private static let width: CGFloat = 400
 
     private var panel: FloatingPanel?
     private var hostingController: NSHostingController<AnyView>?
@@ -47,12 +52,23 @@ final class PanelController {
                     .environmentObject(viewModel)
                     .environmentObject(AppSettings.shared)
             ))
+            // Größe bestimmt das Fenster (resize(to:)), nicht SwiftUI.
+            hc.sizingOptions = []
             p.contentViewController = hc
+            // contentViewController übernimmt die Größe der Ansicht, anfangs 0 × 0.
+            // Ohne diese Zeile blieb das Fenster unsichtbar klein.
+            p.setContentSize(NSSize(width: Self.width, height: 195))
             panel = p
             hostingController = hc
-            positionPanelNearTopCenter(p)
         }
-        panel?.orderFront(nil)  // non-activating: target app keeps keyboard focus
+        guard let panel else { return }
+        if !panel.isVisible {
+            positionPanelNearTopCenter(panel)
+        }
+        // orderFront wirkt nur, solange VoiKoo die aktive App ist, beim Diktieren also nie.
+        // orderFrontRegardless holt das Fenster trotzdem nach vorn, ohne VoiKoo zu
+        // aktivieren: die Ziel-App behält den Tastaturfokus.
+        panel.orderFrontRegardless()
     }
 
     func hide() {
@@ -64,7 +80,7 @@ final class PanelController {
         guard let p = panel else { return }
         let current = p.frame
         let newY = current.maxY - height
-        let newFrame = NSRect(x: current.minX, y: newY, width: current.width, height: height)
+        let newFrame = NSRect(x: current.minX, y: newY, width: Self.width, height: height)
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.2
             ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -74,8 +90,11 @@ final class PanelController {
 
     // MARK: - Positioning
 
+    /// Oben mittig auf dem Bildschirm mit dem Mauszeiger, also dort, wo gerade gearbeitet wird.
     private func positionPanelNearTopCenter(_ panel: NSPanel) {
-        guard let screen = NSScreen.main else { panel.center(); return }
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+        guard let screen else { panel.center(); return }
         let f = screen.visibleFrame
         let s = panel.frame.size
         panel.setFrameOrigin(NSPoint(x: f.midX - s.width / 2,
