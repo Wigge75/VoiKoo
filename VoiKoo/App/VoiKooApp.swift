@@ -35,6 +35,20 @@ struct VoiKooApp: App {
 struct MenuBarMenuView: View {
     @EnvironmentObject var viewModel: RecordingViewModel
     @EnvironmentObject var settings: AppSettings
+    @Environment(\.openSettings) private var openSettings
+
+    /// Öffnet die Einstellungen und holt sie vor alle anderen Fenster.
+    private func openSettingsInFront() {
+        NSApp.activate(ignoringOtherApps: true)
+        openSettings()
+        // Das Fenster entsteht erst im nächsten Durchlauf; dann nach vorn holen.
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            NSApp.windows
+                .first { $0.identifier?.rawValue == "com_apple_SwiftUI_Settings_window" }?
+                .makeKeyAndOrderFront(nil)
+        }
+    }
 
     var body: some View {
         // Current recording status as a non-interactive label
@@ -85,9 +99,10 @@ struct MenuBarMenuView: View {
 
         Divider()
 
-        // SettingsLink is the correct macOS 14+ way to open the Settings scene
-        SettingsLink {
-            Text("Einstellungen…")
+        // SettingsLink allein öffnet das Fenster hinter der aktiven App: VoiKoo wird
+        // aus dem Menüleisten-Menü heraus nicht aktiviert. Deshalb selbst aktivieren.
+        Button("Einstellungen…") {
+            openSettingsInFront()
         }
         .keyboardShortcut(",", modifiers: .command)
 
