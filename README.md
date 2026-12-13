@@ -2,7 +2,7 @@
 
 Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 
-**Aktuelle Version:** 2.3.0
+**Aktuelle Version:** 2.3.1
 
 - **Diktat-Modus**: Sprache → Parakeet oder Whisper → Text in Zwischenablage (oder direkt einfügen)
 - **Überarbeitungs-Modus**: Sprache → Parakeet oder Whisper → Apple Intelligence verfeinert → Text in Zwischenablage (oder direkt einfügen)

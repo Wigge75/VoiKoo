@@ -93,7 +93,7 @@ enum WhisperModelSize: String, CaseIterable, Identifiable {
 /// Persists to UserDefaults and notifies observers via Combine.
 final class AppSettings: ObservableObject {
 
-    static let appVersion = "2.3.0"
+    static let appVersion = "2.3.1"
 
     static let shared = AppSettings()
 
