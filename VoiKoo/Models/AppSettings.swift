@@ -93,7 +93,7 @@ enum WhisperModelSize: String, CaseIterable, Identifiable {
 /// Persists to UserDefaults and notifies observers via Combine.
 final class AppSettings: ObservableObject {
 
-    static let appVersion = "2.4.0"
+    static let appVersion = "2.5.0"
 
     static let shared = AppSettings()
 
@@ -135,6 +135,11 @@ final class AppSettings: ObservableObject {
 
     @Published var autoPaste: Bool {
         didSet { UserDefaults.standard.set(autoPaste, forKey: Keys.autoPaste) }
+    }
+
+    /// UID des Mikrofons oder `InputDevices.automatic`.
+    @Published var microphone: String {
+        didSet { UserDefaults.standard.set(microphone, forKey: Keys.microphone) }
     }
 
     /// Laufende Musik während der Aufnahme pausieren (siehe MediaPauseService).
@@ -199,6 +204,7 @@ final class AppSettings: ObservableObject {
         language = defaults.string(forKey: Keys.language) ?? "de"
         revisionStyle = RevisionStyle(rawValue: defaults.string(forKey: Keys.revisionStyle) ?? "") ?? .beruflich
         autoPaste = defaults.bool(forKey: Keys.autoPaste)
+        microphone = defaults.string(forKey: Keys.microphone) ?? InputDevices.automatic
         pauseMedia = defaults.bool(forKey: Keys.pauseMedia)
         promptBeruflich = defaults.string(forKey: Keys.promptBeruflich) ?? """
             Du bist ein Transkriptions-Korrektor für professionelles Schriftdeutsch. Deine Aufgabe ist aktive Überarbeitung — nicht minimale Korrektur.
@@ -267,6 +273,7 @@ final class AppSettings: ObservableObject {
         static let language        = "vs_language"
         static let revisionStyle   = "vs_revisionStyle"
         static let autoPaste       = "vs_autoPaste"
+        static let microphone      = "vs_microphone"
         static let pauseMedia      = "vs_pauseMedia"
         static let promptBeruflich = "vs_promptBeruflich"
         static let promptLocker    = "vs_promptLocker"

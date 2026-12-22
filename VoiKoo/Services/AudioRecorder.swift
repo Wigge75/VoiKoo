@@ -24,6 +24,8 @@ final class AudioRecorder: ObservableObject {
     @Published var isRecording = false
 
     private var recorder:    AVAudioRecorder?
+    /// Statt `recorder` aktiv, wenn ein bestimmtes Mikrofon benutzt wird.
+    private var deviceRecorder: DeviceRecorder?
     private var meterTimer:  Timer?
     private var tempFileURL: URL?
 
@@ -38,11 +40,30 @@ final class AudioRecorder: ObservableObject {
 
     /// Starts recording. Returns the URL of the temp WAV file being written to.
     /// Throws if the recorder cannot be initialised (e.g. mic permission denied).
-    func startRecording() throws -> URL {
+    /// `microphone` ist die Einstellung aus AppSettings (siehe InputDevices).
+    func startRecording(microphone: String) throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("voicescribe_\(UUID().uuidString).wav")
         tempFileURL = url
 
+        // Scheitert das gewählte Mikrofon, geht es mit dem in macOS eingestellten weiter.
+        if let uid = InputDevices.uidForRecording(setting: microphone),
+           let device = try? DeviceRecorder(url: url, deviceUID: uid) {
+            deviceRecorder = device
+        } else {
+            try startDefaultRecorder(url: url)
+        }
+        isRecording = true
+
+        // Poll the meter ~30 times per second for smooth waveform animation
+        meterTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.updateMeters() }
+        }
+
+        return url
+    }
+
+    private func startDefaultRecorder(url: URL) throws {
         // 16 kHz mono 16-bit PCM — ideal for Whisper, small file size
         let settings: [String: Any] = [
             AVFormatIDKey:             kAudioFormatLinearPCM,
@@ -58,14 +79,6 @@ final class AudioRecorder: ObservableObject {
         rec.isMeteringEnabled = true
         rec.record()
         recorder = rec
-        isRecording = true
-
-        // Poll the meter ~30 times per second for smooth waveform animation
-        meterTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.updateMeters() }
-        }
-
-        return url
     }
 
     /// Stops recording and returns the path to the completed WAV file, or nil on failure.
@@ -74,6 +87,8 @@ final class AudioRecorder: ObservableObject {
         meterTimer = nil
         recorder?.stop()
         recorder = nil
+        deviceRecorder?.stop()
+        deviceRecorder = nil
         isRecording = false
         audioLevel = AudioLevel(averageDB: -160, peakDB: -160)
         return tempFileURL
@@ -87,6 +102,10 @@ final class AudioRecorder: ObservableObject {
     // MARK: - Private
 
     private func updateMeters() {
+        if let level = deviceRecorder?.level() {
+            audioLevel = level
+            return
+        }
         guard let rec = recorder, rec.isRecording else { return }
         rec.updateMeters()
         audioLevel = AudioLevel(

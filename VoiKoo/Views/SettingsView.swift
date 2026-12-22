@@ -178,6 +178,7 @@ private struct GeneralTab: View {
 
     @EnvironmentObject var settings:  AppSettings
     @EnvironmentObject var viewModel: RecordingViewModel
+    @State private var microphones: [InputDevice] = []
 
     var body: some View {
         Form {
@@ -195,6 +196,32 @@ private struct GeneralTab: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("Mikrofon") {
+                Picker("Aufnehmen mit", selection: $settings.microphone) {
+                    Text("Automatisch").tag(InputDevices.automatic)
+                    Divider()
+                    ForEach(microphones) { Text($0.name).tag($0.uid) }
+                    if settings.microphone != InputDevices.automatic,
+                       !microphones.contains(where: { $0.uid == settings.microphone }) {
+                        Text("Nicht angeschlossen").tag(settings.microphone)
+                    }
+                }
+                .onAppear { microphones = InputDevices.all() }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    microphones = InputDevices.all()
+                }
+
+                Text("Automatisch nimmt das in macOS eingestellte Mikrofon, bei Bluetooth-Kopfhörern aber das eingebaute. So behält deine Musik ihren vollen Klang.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                if microphones.contains(where: { $0.uid == settings.microphone && $0.isBluetooth }) {
+                    Label("Mit diesem Mikrofon klingt Musik nach der Aufnahme kurz dünner.", systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section("Musik") {
                 Toggle("Musik während der Aufnahme pausieren", isOn: $settings.pauseMedia)
                     .onChange(of: settings.pauseMedia) { _, newValue in
@@ -203,7 +230,7 @@ private struct GeneralTab: View {
                         }
                     }
 
-                Text("Drückt für dich die Play/Pause-Taste, wenn gerade etwas läuft, und nach der Aufnahme noch einmal. Funktioniert mit Spotify, Apple Music, YouTube und den meisten anderen Diensten. Benötigt die Freigabe für Bedienungshilfen.")
+                Text("Drückt für dich die Play/Pause-Taste, wenn gerade etwas läuft, und nach der Aufnahme noch einmal. Funktioniert mit Spotify, Apple Music, YouTube und den meisten anderen Diensten. Spotify pausiert auch, wenn die Musik auf einer Box spielt. Benötigt die Freigabe für Bedienungshilfen.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

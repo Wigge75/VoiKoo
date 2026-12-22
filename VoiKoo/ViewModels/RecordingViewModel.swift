@@ -311,7 +311,7 @@ final class RecordingViewModel: ObservableObject {
             }
             if settings.pauseMedia { mediaPause.pauseIfPlaying() }
             do {
-                let fileURL = try audioRecorder.startRecording()
+                let fileURL = try audioRecorder.startRecording(microphone: settings.microphone)
                 state = .recording
                 recordingStartTime = Date()
                 NSSound(named: .init("Tink"))?.play()

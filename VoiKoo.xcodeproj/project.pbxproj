@@ -8,12 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		16DC5CDB79A569C56D63EF02 /* WhisperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B62044985D3B0E2308534CD7 /* WhisperService.swift */; };
+		1CA2044D98AD0EE2F4997070 /* InputDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F22F912C314CF431936330 /* InputDevices.swift */; };
 		1D12FDB80AC5B00BCE370C41 /* HistoryEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B23EE6508B554627FD6319B /* HistoryEntry.swift */; };
 		33AFB3E1C7EB3AE4DFF61900 /* HistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */; };
 		3407071C4135DA14C972D0EC /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = D1BF80DB6A21BD01ED9ED2F4 /* WhisperKit */; };
 		3B9807A5E227FC0AB2483DC3 /* RecordingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7273195C842DCC9E998E412F /* RecordingViewModel.swift */; };
 		42D11A9817B091DFB115B6E4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5974658A482602C855BD919C /* Assets.xcassets */; };
 		4CBF9BEA8028A76396ED3DB4 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82E1450670B625033018E4AB /* AppSettings.swift */; };
+		4DEFCDE91F606A8053F6AEA1 /* DeviceRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4FEBF4C3F2281287612CFF0 /* DeviceRecorder.swift */; };
 		6CC5AD3F84AF9FE75AD11C8A /* DictionaryTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A95122BB0CEA912ED523287 /* DictionaryTab.swift */; };
 		7173FEA970C0404C343CBA77 /* RevisionStyle+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */; };
 		7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA8A9DB7409B6B211A27E60 /* AppDelegate.swift */; };
@@ -43,6 +45,7 @@
 		5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordLibraryService.swift; sourceTree = "<group>"; };
 		6049C47A2F68437686614803 /* VoiKooApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiKooApp.swift; sourceTree = "<group>"; };
 		6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RevisionStyle+UI.swift"; sourceTree = "<group>"; };
+		68F22F912C314CF431936330 /* InputDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputDevices.swift; sourceTree = "<group>"; };
 		7273195C842DCC9E998E412F /* RecordingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingViewModel.swift; sourceTree = "<group>"; };
 		7A95122BB0CEA912ED523287 /* DictionaryTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryTab.swift; sourceTree = "<group>"; };
 		7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelService.swift; sourceTree = "<group>"; };
@@ -54,6 +57,7 @@
 		BA1164C818F8405FAE96CE13 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D480D293C187D1FE6C253B88 /* VoiKoo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VoiKoo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBA8A9DB7409B6B211A27E60 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		E4FEBF4C3F2281287612CFF0 /* DeviceRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceRecorder.swift; sourceTree = "<group>"; };
 		E757ACAF1C35C3BEFA07E2C7 /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
 		EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryService.swift; sourceTree = "<group>"; };
 		FCEEF97F7203D79849BF05BA /* RecordingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPanel.swift; sourceTree = "<group>"; };
@@ -78,8 +82,10 @@
 			isa = PBXGroup;
 			children = (
 				E757ACAF1C35C3BEFA07E2C7 /* AudioRecorder.swift */,
+				E4FEBF4C3F2281287612CFF0 /* DeviceRecorder.swift */,
 				7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */,
 				EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */,
+				68F22F912C314CF431936330 /* InputDevices.swift */,
 				7E02553345E58AC14B866400 /* MediaPauseService.swift */,
 				36BE432A488649821806DC3A /* ParakeetService.swift */,
 				B62044985D3B0E2308534CD7 /* WhisperService.swift */,
@@ -247,11 +253,13 @@
 				7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */,
 				4CBF9BEA8028A76396ED3DB4 /* AppSettings.swift in Sources */,
 				CCF658D476569563182E79DD /* AudioRecorder.swift in Sources */,
+				4DEFCDE91F606A8053F6AEA1 /* DeviceRecorder.swift in Sources */,
 				6CC5AD3F84AF9FE75AD11C8A /* DictionaryTab.swift in Sources */,
 				AB63C2025B903CC9048A7A48 /* FoundationModelService.swift in Sources */,
 				A14BD29E00078467DC062A7A /* HUDController.swift in Sources */,
 				1D12FDB80AC5B00BCE370C41 /* HistoryEntry.swift in Sources */,
 				33AFB3E1C7EB3AE4DFF61900 /* HistoryService.swift in Sources */,
+				1CA2044D98AD0EE2F4997070 /* InputDevices.swift in Sources */,
 				924A4E38E1D75DDD720D8D48 /* MediaPauseService.swift in Sources */,
 				F9E496C29E38DC9E8CC25316 /* ParakeetService.swift in Sources */,
 				DF1214EDD4B87FDDF0B35A51 /* RecordingPanel.swift in Sources */,

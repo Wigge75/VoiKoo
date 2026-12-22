@@ -2,22 +2,45 @@
 // Pausiert laufende Musik während der Aufnahme, indem die Play/Pause-Taste (F8) simuliert wird.
 // Die Taste schaltet nur um. Deshalb wird vorher geprüft, ob überhaupt eine App Ton ausgibt,
 // und nur fortgesetzt, was VoiKoo selbst pausiert hat.
+//
+// Spielt Spotify auf einer Box (Spotify Connect), gibt der Mac keinen Ton aus. Dafür wird
+// Spotifys öffentliche Meldung über Start und Pause mitgelesen. Sie braucht keine Freigabe.
 
 import AppKit
 import CoreAudio
 
 @MainActor
-final class MediaPauseService {
+final class MediaPauseService: NSObject {
 
     private var didPause = false
+    /// Letzte Meldung von Spotify. nil, solange noch keine kam.
+    private var spotifyIsPlaying: Bool?
+    /// Spotify hat die Pause durch VoiKoo bestätigt.
+    private var spotifyConfirmedPause = false
     private var terminationObserver: NSObjectProtocol?
 
-    /// Siri lauscht dauerhaft am Mikrofon. Das ist kein Gespräch.
-    private static let ignoredInputBundleIDs: Set<String> = ["com.apple.CoreSpeech"]
+    /// Benutzen das Mikrofon, ohne dass ein Gespräch läuft: Siri lauscht dauerhaft,
+    /// und die Ton-Einstellungen zeigen den Eingangspegel an.
+    private static let ignoredInputBundleIDs: Set<String> = [
+        "com.apple.CoreSpeech", "com.apple.Sound-Settings.extension"
+    ]
     /// Hinweistöne des Systems sind keine Musik.
     private static let ignoredOutputBundleIDs: Set<String> = ["systemsoundserverd"]
+    private static let spotifyBundleID = "com.spotify.client"
 
-    init() {
+    override init() {
+        super.init()
+
+        // `deliverImmediately` ist nötig: Sonst hält macOS die Meldungen zurück, solange VoiKoo
+        // im Hintergrund ist, also fast immer.
+        DistributedNotificationCenter.default().addObserver(
+            self,
+            selector: #selector(spotifyStateChanged),
+            name: Notification.Name("com.spotify.client.PlaybackStateChanged"),
+            object: nil,
+            suspensionBehavior: .deliverImmediately
+        )
+
         // Wird VoiKoo während einer Aufnahme beendet, soll die Musik nicht pausiert bleiben.
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -26,23 +49,45 @@ final class MediaPauseService {
         }
     }
 
-    /// Pausiert, wenn eine andere App Ton ausgibt und keine andere App das Mikrofon nutzt
+    @objc private func spotifyStateChanged(_ notification: Notification) {
+        guard let state = notification.userInfo?["Player State"] as? String else { return }
+        let isPlaying = state == "Playing"
+        spotifyIsPlaying = isPlaying
+
+        // Startet der Nutzer Spotify während der Aufnahme selbst wieder, würde die Taste
+        // am Ende pausieren statt fortsetzen. „Playing“ zählt erst nach der bestätigten Pause,
+        // weil auch ein Titelwechsel diese Meldung auslöst.
+        guard didPause else { return }
+        if !isPlaying {
+            spotifyConfirmedPause = true
+        } else if spotifyConfirmedPause {
+            didPause = false
+        }
+    }
+
+    /// Pausiert, wenn eine andere App Ton ausgibt oder Spotify auf einer Box spielt und keine andere App das Mikrofon nutzt
     /// (sonst läuft vermutlich ein Gespräch, und die Taste könnte Musik starten).
     func pauseIfPlaying() {
         // Ohne Bedienungshilfen verwirft macOS den Tastendruck.
         guard !didPause, AXIsProcessTrusted() else { return }
 
         let processes = Self.otherAudioProcesses()
-        let isPlaying = processes.contains {
-            $0.isRunningOutput && !Self.ignoredOutputBundleIDs.contains($0.bundleID)
+        if NSRunningApplication.runningApplications(withBundleIdentifier: Self.spotifyBundleID).isEmpty {
+            spotifyIsPlaying = nil
+        }
+        let isPlaying = spotifyIsPlaying == true || processes.contains {
+            guard $0.isRunningOutput, !Self.ignoredOutputBundleIDs.contains($0.bundleID) else { return false }
+            // Direkt nach einer Pause hält Spotify die Tonausgabe noch kurz offen. Die Meldung ist genauer.
+            return !($0.bundleID == Self.spotifyBundleID && spotifyIsPlaying == false)
         }
         let isInCall = processes.contains {
             $0.isRunningInput && !Self.ignoredInputBundleIDs.contains($0.bundleID)
         }
         guard isPlaying, !isInCall else { return }
 
-        Self.pressPlayPauseKey()
+        spotifyConfirmedPause = false
         didPause = true
+        Self.pressPlayPauseKey()
     }
 
     /// Setzt nur fort, was `pauseIfPlaying()` pausiert hat.
