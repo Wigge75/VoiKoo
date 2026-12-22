@@ -33,14 +33,14 @@ Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 1. [Neueste Version herunterladen](https://github.com/Wigge75/VoiKoo/releases/latest) → **VoiKoo.zip**
 2. ZIP entpacken → `VoiKoo.app` in den Ordner `/Programme` ziehen
 3. VoiKoo per Doppelklick starten. macOS blockiert den ersten Start, die Meldung schließen.
-4. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und **„Trotzdem öffnen“** klicken. Der Knopf erscheint nur etwa eine Stunde lang nach dem Startversuch.
+4. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und **„Dennoch öffnen“** klicken. Der Knopf erscheint nur etwa eine Stunde lang nach dem Startversuch.
 
 > **Warum die Sicherheitswarnung?** VoiKoo ist nicht von Apple geprüft (beglaubigt), dafür wäre ein kostenpflichtiges Entwicklerkonto nötig. Rechtsklick → Öffnen hilft seit macOS 15 nicht mehr. VoiKoo läuft vollständig lokal — keine Daten verlassen deinen Mac.
 
 ### Update
 
 1. VoiKoo beenden, neue Version laden und die alte `VoiKoo.app` in `/Programme` ersetzen
-2. Beim ersten Start wieder **„Trotzdem öffnen“** wählen (siehe oben)
+2. Beim ersten Start wieder **„Dennoch öffnen“** wählen (siehe oben)
 
 Einstellungen und Modelle bleiben erhalten.
 
