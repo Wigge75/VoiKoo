@@ -113,6 +113,15 @@ struct RecordingPanelContent: View {
                         .transition(.opacity)
                 }
 
+                // ── Hinweis, z. B. bei fehlender Freigabe ───────────────
+                if let hint = viewModel.panelHint {
+                    Text(hint)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

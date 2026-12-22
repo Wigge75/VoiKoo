@@ -92,6 +92,10 @@ private struct SystemTab: View {
         }
         .formStyle(.grouped)
         .onAppear(perform: refreshPermissionState)
+        // Nach der Rückkehr aus den Systemeinstellungen den neuen Stand zeigen.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshPermissionState()
+        }
     }
 
     private var microphoneDetail: String {

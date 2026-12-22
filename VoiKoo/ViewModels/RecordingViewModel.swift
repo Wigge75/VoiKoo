@@ -47,6 +47,8 @@ final class RecordingViewModel: ObservableObject {
     @Published var state: RecordingState = .idle
     @Published var audioLevel: AudioLevel = AudioLevel(averageDB: -160, peakDB: -160)
     @Published var recentHistory: [HistoryEntry] = []
+    /// Erklärung unter der Statuszeile des Aufnahmefensters, z. B. bei fehlender Freigabe.
+    @Published var panelHint: String?
 
     // Services — all created once and reused
     let audioRecorder  = AudioRecorder()
@@ -75,6 +77,7 @@ final class RecordingViewModel: ObservableObject {
     private var pendingRecordingURL: URL?
     private var recordingStartTime: Date? = nil
     private var pasteTarget: PasteTarget?
+    private var isHotkeyHeld = false
 
     // MARK: - Init
 
@@ -87,14 +90,18 @@ final class RecordingViewModel: ObservableObject {
 
         KeyboardShortcuts.onKeyDown(for: .toggleRecording) { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self, case .idle = self.state else { return }
+                guard let self else { return }
+                self.isHotkeyHeld = true
+                guard case .idle = self.state else { return }
                 self.pasteTarget = self.captureFrontmostApp()
-                self.startRecording()
+                self.startRecording(fromHotkey: true)
             }
         }
         KeyboardShortcuts.onKeyUp(for: .toggleRecording) { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self, case .recording = self.state else { return }
+                guard let self else { return }
+                self.isHotkeyHeld = false
+                guard case .recording = self.state else { return }
                 self.stopAndProcess()
             }
         }
@@ -302,11 +309,22 @@ final class RecordingViewModel: ObservableObject {
 
     // MARK: - Recording
 
-    private func startRecording() {
+    private func startRecording(fromHotkey: Bool = false) {
+        panelHint = nil
         currentTask = Task {
+            let isFirstRequest = AVAudioApplication.shared.recordPermission == .undetermined
             let granted = await audioRecorder.requestPermission()
             guard granted else {
-                state = .error("Kein Mikrofon-Zugriff")
+                await showStartError(
+                    "Kein Mikrofon-Zugriff",
+                    hint: "Bitte erlauben unter Systemeinstellungen → Datenschutz & Sicherheit → Mikrofon."
+                )
+                return
+            }
+            // Wurde die Taste schon losgelassen (etwa um die Mikrofon-Frage zu beantworten),
+            // würde niemand die Aufnahme beenden.
+            if fromHotkey && (isFirstRequest || !isHotkeyHeld) {
+                pasteTarget = nil
                 return
             }
             if settings.pauseMedia { mediaPause.pauseIfPlaying() }
@@ -320,9 +338,25 @@ final class RecordingViewModel: ObservableObject {
                 pendingRecordingURL = fileURL
             } catch {
                 mediaPause.resumeIfPaused()
-                state = .error(error.localizedDescription)
+                await showStartError(error.localizedDescription)
             }
         }
+    }
+
+    /// Zeigt kurz, warum die Aufnahme nicht startet. Danach muss der Zustand wieder `.idle`
+    /// sein, sonst reagiert das Tastenkürzel nicht mehr.
+    private func showStartError(_ message: String, hint: String? = nil) async {
+        pasteTarget = nil
+        panelHint = hint
+        state = .error(message)
+        panelController.show(viewModel: self)
+        panelController.resize(to: 160)
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        // Inzwischen kann über das Menü eine neue Aufnahme laufen.
+        guard case .error = state else { return }
+        panelController.hide()
+        panelHint = nil
+        state = .idle
     }
 
     private func stopAndProcess() {
@@ -409,7 +443,10 @@ final class RecordingViewModel: ObservableObject {
 
             copyToConcealedPasteboard(finalText)
 
-            if settings.autoPaste {
+            let isPasteBlocked = settings.autoPaste && !AXIsProcessTrusted()
+            if isPasteBlocked {
+                panelHint = "Nicht eingefügt, die Freigabe fehlt. Jetzt mit ⌘V einfügen oder unter Einstellungen → System erlauben."
+            } else if settings.autoPaste {
                 pasteAtCursor(target: pasteTarget)
             }
             pasteTarget = nil
@@ -431,10 +468,12 @@ final class RecordingViewModel: ObservableObject {
                 ? "⚠ KI nicht verfügbar — \(previewBase)"
                 : previewBase
 
-            let delay: UInt64 = capturedMode == .dictation ? 1_000_000_000 : 1_500_000_000
+            var delay: UInt64 = capturedMode == .dictation ? 1_000_000_000 : 1_500_000_000
+            if isPasteBlocked { delay = 3_000_000_000 }  // Zeit zum Lesen des Hinweises
             state = .done(preview: preview)
             try? await Task.sleep(nanoseconds: delay)
             panelController.hide()
+            panelHint = nil
             state = .idle
 
         } catch where error is CancellationError || Task.isCancelled {

@@ -2,7 +2,7 @@
 
 Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 
-**Aktuelle Version:** 2.5.0
+**Aktuelle Version:** 2.5.1
 
 - **Diktat-Modus**: Sprache → Parakeet oder Whisper → Text in Zwischenablage (oder direkt einfügen)
 - **Überarbeitungs-Modus**: Sprache → Parakeet oder Whisper → Apple Intelligence verfeinert → Text in Zwischenablage (oder direkt einfügen)
@@ -32,9 +32,19 @@ Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 
 1. [Neueste Version herunterladen](https://github.com/Wigge75/VoiKoo/releases/latest) → **VoiKoo.zip**
 2. ZIP entpacken → `VoiKoo.app` in den Ordner `/Programme` ziehen
-3. Beim ersten Start: **Rechtsklick → Öffnen** — oder Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem öffnen"
+3. VoiKoo per Doppelklick starten. macOS blockiert den ersten Start, die Meldung schließen.
+4. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und **„Trotzdem öffnen“** klicken. Der Knopf erscheint nur etwa eine Stunde lang nach dem Startversuch.
 
-> **Warum die Sicherheitswarnung?** macOS warnt bei Apps, die nicht über den App Store verteilt werden. VoiKoo läuft vollständig lokal — keine Daten verlassen deinen Mac.
+> **Warum die Sicherheitswarnung?** VoiKoo ist nicht von Apple geprüft (beglaubigt), dafür wäre ein kostenpflichtiges Entwicklerkonto nötig. Rechtsklick → Öffnen hilft seit macOS 15 nicht mehr. VoiKoo läuft vollständig lokal — keine Daten verlassen deinen Mac.
+
+### Update
+
+1. VoiKoo beenden, neue Version laden und die alte `VoiKoo.app` in `/Programme` ersetzen
+2. Beim ersten Start wieder **„Trotzdem öffnen“** wählen (siehe oben)
+
+Einstellungen und Modelle bleiben erhalten.
+
+**Einmalig beim Wechsel von Version 2.5.0 oder älter:** Diese Versionen hatten keine feste Signatur, deshalb erkennt macOS die alten Freigaben nicht wieder. VoiKoo in den Systemeinstellungen unter **Bedienungshilfen** (Name je nach macOS-Version, siehe unten) mit „–“ entfernen, mit „+“ neu hinzufügen und VoiKoo neu starten. Bei späteren Updates bleiben die Freigaben bestehen.
 
 ### Aus dem Quellcode bauen
 
@@ -55,7 +65,17 @@ In Xcode: **Signing & Capabilities** → Team auswählen → **Cmd+R**
 | **Mikrofon** | Beim ersten Drücken des Tastenkürzel | Aufnahme |
 | **Bedienungshilfen** | Beim Aktivieren von Auto-Paste im Tab **System** | Text direkt in andere Apps einfügen |
 
-Beide Berechtigungen werden einmalig angefragt und bleiben dauerhaft gespeichert. Den aktuellen Status findest du in **Einstellungen (⌘,) → System**.
+Beide Berechtigungen bleiben auch bei Updates gespeichert (ab Version 2.5.1, siehe [Update](#update)). Ohne Bedienungshilfen funktionieren Diktat und Überarbeitung trotzdem, der Text wird dann mit ⌘V eingefügt.
+
+Die Freigabe für Bedienungshilfen heißt je nach macOS-Version anders:
+
+| macOS | Name unter Datenschutz & Sicherheit |
+|---|---|
+| 26 | Bedienungshilfen |
+| 27.0 bis 27.2 | Gerätesteuerung und Datenzugriff |
+| ab 27.3 | Umgehen von Schutzfunktionen für System und Apps |
+
+Den aktuellen Status findest du in **Einstellungen (⌘,) → System**.
 
 ---
 
@@ -199,7 +219,8 @@ Danach vollständig offline.
 → Oder: Dein Gerät ist nicht kompatibel (Intel-Mac oder Apple Silicon vor M1)
 
 ### Auto-Paste funktioniert nicht
-→ Bedienungshilfen-Berechtigung fehlt: **Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen → VoiKoo aktivieren**
+→ Die Freigabe für Bedienungshilfen fehlt: **VoiKoo-Einstellungen → System → Bedienungshilfen → „Einstellungen öffnen“** und VoiKoo dort aktivieren  
+→ VoiKoo ist schon aktiviert? Mit „–“ entfernen, mit „+“ neu hinzufügen und VoiKoo neu starten.
 
 ### Modell lädt nicht
 → Internetverbindung beim ersten Start erforderlich. Danach vollständig offline.  

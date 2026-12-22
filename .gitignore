@@ -31,5 +31,6 @@ Thumbs.db
 
 # Credentials / Secrets
 *.pem
+*.p12
 *.key
 .env
