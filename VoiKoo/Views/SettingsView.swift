@@ -128,11 +128,6 @@ private struct SystemTab: View {
         openPrivacySettings(anchor: "Privacy_Accessibility")
     }
 
-    private func requestAccessibilityPermission() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        AXIsProcessTrustedWithOptions(options)
-    }
-
     private func openPrivacySettings(anchor: String) {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") else { return }
         NSWorkspace.shared.open(url)
@@ -142,6 +137,12 @@ private struct SystemTab: View {
         accessibilityTrusted = AXIsProcessTrusted()
         microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
     }
+}
+
+/// Zeigt die macOS-Abfrage für Bedienungshilfen, falls die Freigabe noch fehlt.
+private func requestAccessibilityPermission() {
+    let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+    AXIsProcessTrustedWithOptions(options)
 }
 
 private struct SetupStatusRow: View {
@@ -190,6 +191,19 @@ private struct GeneralTab: View {
                 KeyboardShortcuts.Recorder("Stil: Mit Emojis (⌥3):", name: .selectStyleMitEmojis)
 
                 Text("Stil-Tastenkürzel wechseln automatisch in den Überarbeitungs-Modus.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Musik") {
+                Toggle("Musik während der Aufnahme pausieren", isOn: $settings.pauseMedia)
+                    .onChange(of: settings.pauseMedia) { _, newValue in
+                        if newValue && !AXIsProcessTrusted() {
+                            requestAccessibilityPermission()
+                        }
+                    }
+
+                Text("Drückt für dich die Play/Pause-Taste, wenn gerade etwas läuft, und nach der Aufnahme noch einmal. Funktioniert mit Spotify, Apple Music, YouTube und den meisten anderen Diensten. Benötigt die Freigabe für Bedienungshilfen.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

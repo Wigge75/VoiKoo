@@ -18,6 +18,7 @@
 		7173FEA970C0404C343CBA77 /* RevisionStyle+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6729A439A29AFA101FE9BFFF /* RevisionStyle+UI.swift */; };
 		7BF5CE142E717C9E24FCBAE7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBA8A9DB7409B6B211A27E60 /* AppDelegate.swift */; };
 		89D898510BD52D4DE897DFE4 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516EAC96F691A3991CCFE08B /* WaveformView.swift */; };
+		924A4E38E1D75DDD720D8D48 /* MediaPauseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E02553345E58AC14B866400 /* MediaPauseService.swift */; };
 		A0CC242486A4FDE1F1355614 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 527DF4E17F2FBEF17D414B28 /* KeyboardShortcuts */; };
 		A14BD29E00078467DC062A7A /* HUDController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266BED74EBC534E518FD7FA7 /* HUDController.swift */; };
 		AA0AB3A931F4302C2E8FEDB4 /* WordLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09EBF530390834A458AC0D52 /* WordLibrary.swift */; };
@@ -45,6 +46,7 @@
 		7273195C842DCC9E998E412F /* RecordingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingViewModel.swift; sourceTree = "<group>"; };
 		7A95122BB0CEA912ED523287 /* DictionaryTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryTab.swift; sourceTree = "<group>"; };
 		7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelService.swift; sourceTree = "<group>"; };
+		7E02553345E58AC14B866400 /* MediaPauseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPauseService.swift; sourceTree = "<group>"; };
 		82E1450670B625033018E4AB /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		996C07247C4EE39F37F6C725 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		9B23EE6508B554627FD6319B /* HistoryEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryEntry.swift; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 				E757ACAF1C35C3BEFA07E2C7 /* AudioRecorder.swift */,
 				7B2DCACC9AD8D72DD1F3E7C3 /* FoundationModelService.swift */,
 				EE5CAC6DFAA826657BC868F5 /* HistoryService.swift */,
+				7E02553345E58AC14B866400 /* MediaPauseService.swift */,
 				36BE432A488649821806DC3A /* ParakeetService.swift */,
 				B62044985D3B0E2308534CD7 /* WhisperService.swift */,
 				5D9E7AD50C07E8ED5A6C2501 /* WordLibraryService.swift */,
@@ -249,6 +252,7 @@
 				A14BD29E00078467DC062A7A /* HUDController.swift in Sources */,
 				1D12FDB80AC5B00BCE370C41 /* HistoryEntry.swift in Sources */,
 				33AFB3E1C7EB3AE4DFF61900 /* HistoryService.swift in Sources */,
+				924A4E38E1D75DDD720D8D48 /* MediaPauseService.swift in Sources */,
 				F9E496C29E38DC9E8CC25316 /* ParakeetService.swift in Sources */,
 				DF1214EDD4B87FDDF0B35A51 /* RecordingPanel.swift in Sources */,
 				BE9979AC78F77EF177A9D8AE /* RecordingPanelContent.swift in Sources */,

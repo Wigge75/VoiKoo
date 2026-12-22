@@ -137,6 +137,11 @@ final class AppSettings: ObservableObject {
         didSet { UserDefaults.standard.set(autoPaste, forKey: Keys.autoPaste) }
     }
 
+    /// Laufende Musik während der Aufnahme pausieren (siehe MediaPauseService).
+    @Published var pauseMedia: Bool {
+        didSet { UserDefaults.standard.set(pauseMedia, forKey: Keys.pauseMedia) }
+    }
+
     @Published var promptBeruflich: String {
         didSet {
             guard !promptBeruflich.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -194,6 +199,7 @@ final class AppSettings: ObservableObject {
         language = defaults.string(forKey: Keys.language) ?? "de"
         revisionStyle = RevisionStyle(rawValue: defaults.string(forKey: Keys.revisionStyle) ?? "") ?? .beruflich
         autoPaste = defaults.bool(forKey: Keys.autoPaste)
+        pauseMedia = defaults.bool(forKey: Keys.pauseMedia)
         promptBeruflich = defaults.string(forKey: Keys.promptBeruflich) ?? """
             Du bist ein Transkriptions-Korrektor für professionelles Schriftdeutsch. Deine Aufgabe ist aktive Überarbeitung — nicht minimale Korrektur.
 
@@ -261,6 +267,7 @@ final class AppSettings: ObservableObject {
         static let language        = "vs_language"
         static let revisionStyle   = "vs_revisionStyle"
         static let autoPaste       = "vs_autoPaste"
+        static let pauseMedia      = "vs_pauseMedia"
         static let promptBeruflich = "vs_promptBeruflich"
         static let promptLocker    = "vs_promptLocker"
         static let promptMitEmojis = "vs_promptMitEmojis"

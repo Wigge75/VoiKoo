@@ -145,6 +145,7 @@ Die Prompts werden dauerhaft gespeichert und beim nächsten Start wiederhergeste
 | Mikrofon-Freigabe | System | Status prüfen oder macOS-Datenschutzeinstellungen öffnen |
 | Bedienungshilfen | System | Erforderlich für Auto-Paste |
 | Text automatisch einfügen | System | Auto-Paste nach Transkription |
+| Musik während der Aufnahme pausieren | Allgemein | Pausiert laufende Musik und setzt sie nach der Aufnahme fort (benötigt Bedienungshilfen) |
 | Apple Intelligence | System | Hinweis zur lokalen KI-Überarbeitung |
 | Tastenkürzel | Allgemein | Globales Hotkey für Aufnahme + Stil/Modus-Shortcuts |
 | Modus | Allgemein | Diktat oder Überarbeiten |

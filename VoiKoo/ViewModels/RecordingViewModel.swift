@@ -53,6 +53,7 @@ final class RecordingViewModel: ObservableObject {
     let whisperService = WhisperService()
     let parakeetService = ParakeetService()
     let hud            = HUDController()
+    private let mediaPause = MediaPauseService()
 
     private var settings: AppSettings { AppSettings.shared }
     private var panelController = PanelController()
@@ -308,6 +309,7 @@ final class RecordingViewModel: ObservableObject {
                 state = .error("Kein Mikrofon-Zugriff")
                 return
             }
+            if settings.pauseMedia { mediaPause.pauseIfPlaying() }
             do {
                 let fileURL = try audioRecorder.startRecording()
                 state = .recording
@@ -317,6 +319,7 @@ final class RecordingViewModel: ObservableObject {
                 panelController.resize(to: 195)
                 pendingRecordingURL = fileURL
             } catch {
+                mediaPause.resumeIfPaused()
                 state = .error(error.localizedDescription)
             }
         }
@@ -329,6 +332,7 @@ final class RecordingViewModel: ObservableObject {
 
         NSSound(named: .init("Pop"))?.play()
         let fileURL = audioRecorder.stopRecording() ?? pendingRecordingURL
+        mediaPause.resumeIfPaused()
         pendingRecordingURL = nil
 
         guard let url = fileURL else {
