@@ -2,7 +2,7 @@
 
 Lokale Sprach-Diktiersoftware für macOS als Menu-Bar-App.
 
-**Aktuelle Version:** 2.5.1
+**Aktuelle Version:** 2.5.2
 
 - **Diktat-Modus**: Sprache → Parakeet oder Whisper → Text in Zwischenablage (oder direkt einfügen)
 - **Überarbeitungs-Modus**: Sprache → Parakeet oder Whisper → Apple Intelligence verfeinert → Text in Zwischenablage (oder direkt einfügen)
@@ -214,9 +214,11 @@ Danach vollständig offline.
 
 ## Fehlerbehebung
 
-### „KI nicht verfügbar"
+### „Nicht überarbeitet“
+Der Grund steht im Aufnahmefenster. Der Originaltext wird trotzdem übernommen.  
 → Apple Intelligence ist nicht aktiviert: **Systemeinstellungen → Apple Intelligence → aktivieren**  
-→ Oder: Dein Gerät ist nicht kompatibel (Intel-Mac oder Apple Silicon vor M1)
+→ Oder: Dein Gerät ist nicht kompatibel (Intel-Mac oder Apple Silicon vor M1)  
+→ Oder: Apples Sicherheitsfilter hat den Text blockiert. Anders formulieren oder in kürzeren Teilen diktieren.
 
 ### Auto-Paste funktioniert nicht
 → Die Freigabe für Bedienungshilfen fehlt: **VoiKoo-Einstellungen → System → Bedienungshilfen → „Einstellungen öffnen“** und VoiKoo dort aktivieren  

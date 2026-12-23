@@ -48,6 +48,32 @@ final class FoundationModelService {
         }
     }
 
+    // MARK: - Fehlermeldung
+
+    /// Kurzer Grund für das Aufnahmefenster.
+    func userMessage(for error: Error) -> String {
+        #if compiler(>=6.4)  // LanguageModelError gibt es erst im SDK von macOS 27.
+        if #available(macOS 27, *), let error = error as? LanguageModelError {
+            switch error {
+            case .guardrailViolation, .refusal: return Self.blockedMessage
+            case .contextSizeExceeded:          return Self.tooLongMessage
+            default:                            return error.localizedDescription
+            }
+        }
+        #endif
+        if let error = error as? LanguageModelSession.GenerationError {
+            switch error {
+            case .guardrailViolation, .refusal: return Self.blockedMessage
+            case .exceededContextWindowSize:    return Self.tooLongMessage
+            default:                            return error.localizedDescription
+            }
+        }
+        return error.localizedDescription
+    }
+
+    private static let blockedMessage = "Apples Sicherheitsfilter hat die Überarbeitung blockiert."
+    private static let tooLongMessage = "Der Text ist zu lang für die KI."
+
     // MARK: - Revision
 
     /// - Parameter protectedTerms: Im Text vorkommende Wörterbuch-Begriffe, deren
@@ -73,7 +99,10 @@ final class FoundationModelService {
                 """
         }
 
-        let session = LanguageModelSession(instructions: instructions)
+        // Der Standardfilter stuft unsere Prompts als unsicher ein und blockiert dann jeden Text.
+        // Dieser Modus ist für das Umformulieren vorhandener Texte gedacht.
+        let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+        let session = LanguageModelSession(model: model, instructions: instructions)
         let prompt = promptParts.joined(separator: "\n\n")
         let options = GenerationOptions(temperature: 0.2)
         let response = try await session.respond(to: prompt, options: options)

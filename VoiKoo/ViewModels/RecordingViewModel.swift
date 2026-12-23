@@ -422,7 +422,7 @@ final class RecordingViewModel: ObservableObject {
             let capturedStyle = settings.revisionStyle
 
             var finalText = transcribed
-            var didRevise = false
+            var revisionFailure: String?
 
             if capturedMode == .revision {
                 state = .revising
@@ -433,7 +433,9 @@ final class RecordingViewModel: ObservableObject {
                         protectedTerms: WordLibrary.terms(occurringIn: transcribed, entries: dictionary)
                     )
                     finalText = result.revised
-                    didRevise = result.didRevise
+                    revisionFailure = result.failure
+                } else {
+                    revisionFailure = "Die Überarbeitung benötigt macOS 26 oder neuer."
                 }
             }
 
@@ -448,6 +450,9 @@ final class RecordingViewModel: ObservableObject {
                 panelHint = "Nicht eingefügt, die Freigabe fehlt. Jetzt mit ⌘V einfügen oder unter Einstellungen → System erlauben."
             } else if settings.autoPaste {
                 pasteAtCursor(target: pasteTarget)
+            }
+            if let revisionFailure, !isPasteBlocked {
+                panelHint = "\(revisionFailure) Der Originaltext wurde übernommen."
             }
             pasteTarget = nil
 
@@ -464,12 +469,10 @@ final class RecordingViewModel: ObservableObject {
             }
 
             let previewBase = String(finalText.prefix(40))
-            let preview = (capturedMode == .revision && !didRevise)
-                ? "⚠ KI nicht verfügbar — \(previewBase)"
-                : previewBase
+            let preview = revisionFailure == nil ? previewBase : "⚠ Nicht überarbeitet — \(previewBase)"
 
             var delay: UInt64 = capturedMode == .dictation ? 1_000_000_000 : 1_500_000_000
-            if isPasteBlocked { delay = 3_000_000_000 }  // Zeit zum Lesen des Hinweises
+            if isPasteBlocked || revisionFailure != nil { delay = 3_000_000_000 }  // Zeit zum Lesen des Hinweises
             state = .done(preview: preview)
             try? await Task.sleep(nanoseconds: delay)
             panelController.hide()
@@ -492,11 +495,12 @@ final class RecordingViewModel: ObservableObject {
     private func performRevision(
         of text: String,
         protectedTerms: [String]
-    ) async -> (revised: String, didRevise: Bool) {
+    ) async -> (revised: String, failure: String?) {
         let service = FoundationModelService()
         guard service.isAvailable() else {
-            print("[VoiKoo] Apple Intelligence nicht verfügbar: \(service.unavailabilityReason())")
-            return (text, false)
+            let reason = service.unavailabilityReason()
+            print("[VoiKoo] Apple Intelligence nicht verfügbar: \(reason)")
+            return (text, "\(reason).")
         }
         do {
             let result = try await service.revise(
@@ -504,10 +508,10 @@ final class RecordingViewModel: ObservableObject {
                 systemPrompt: settings.prompt(for: settings.revisionStyle),
                 protectedTerms: protectedTerms
             )
-            return (result, true)
+            return (result, nil)
         } catch {
             print("[VoiKoo] Apple Intelligence Fehler: \(error)")
-            return (text, false)
+            return (text, service.userMessage(for: error))
         }
     }
 
